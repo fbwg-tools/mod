@@ -1,0 +1,34 @@
+# FBWG mod
+
+Play custom levels in the Steam versions of *Fireboy & Watergirl: Elements* and *Fireboy & Watergirl: Fairy Tales*.
+
+## Install
+
+Close the game, download this repository, and run the installer. It finds both games through Steam.
+
+- **Windows:** double-click `install.bat`
+- **Linux (including Proton):** `./install.sh`
+
+If your game is not found, pass its folder:
+
+```
+install.bat -Games "D:\Steam\steamapps\common\Fireboy & Watergirl Elements"
+./install.sh "/path/to/Fireboy & Watergirl Elements"
+```
+
+Run the installer again after a game update or after Steam verifies the game files, as both can remove the mod.
+
+To uninstall, run `install.bat -Uninstall` or `./install.sh --uninstall`.
+
+## Use
+
+Click **Custom** on the main menu, then paste level JSON and click **Play**, or click **Open file...** to play a `.json` file.
+
+- Levels use the format of [FBWG-Editor](https://github.com/twboom/FBWG-Editor), which is also that of the games' own levels.
+- A level needs `Ground`, `Chars` and `Objects` layers, and a spawn and a door for both characters.
+- Levels take the look of the temple you last visited.
+- Finishing a custom level does not change your save. The time objective is always 5 minutes.
+
+## How it works
+
+The installer copies `custom-level-loader.js` into the game's `www/js` folder and adds one `<script>` tag to `www/index.html`. No other game files are changed.
