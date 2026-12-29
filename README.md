@@ -32,3 +32,7 @@ Click **Custom** on the main menu, then paste level JSON and click **Play**, or 
 ## How it works
 
 The installer copies `custom-level-loader.js` into the game's `www/js` folder and adds one `<script>` tag to `www/index.html`. No other game files are changed.
+
+## License
+
+This project is licensed under the terms of the [LICENSE](LICENSE) file (GNU AGPL v3).
