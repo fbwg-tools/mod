@@ -1,0 +1,20 @@
+{
+  "name": "fbwg-mod",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Play custom levels in the Steam versions of Fireboy & Watergirl",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@nx/js": "24.2.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "jsdom": "31.3.0",
+    "nx": "24.2.1",
+    "prettier": "3.10.3"
+  }
+}

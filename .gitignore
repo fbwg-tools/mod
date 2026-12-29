@@ -1,0 +1,9 @@
+/node_modules/
+/.venv/
+/dist/
+/.nx/
+
+# Agents' worktrees and working files
+/.claude/worktrees/
+/docs/reviews/
+/docs/drafts/

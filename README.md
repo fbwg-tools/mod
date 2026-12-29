@@ -4,7 +4,7 @@ Play custom levels in the Steam versions of *Fireboy & Watergirl: Elements* and 
 
 ## Install
 
-Close the game, download this repository, and run the installer. It finds both games through Steam.
+Close the game, download and unpack the [latest release](https://github.com/fbwg-tools/mod/releases/latest) or this repository, and run the installer. It finds both games through Steam.
 
 - **Windows:** double-click `install.bat`
 - **Linux (including Proton):** `./install.sh`
@@ -32,6 +32,17 @@ Click **Custom** on the main menu, then paste level JSON and click **Play**, or 
 ## How it works
 
 The installer copies `custom-level-loader.js` into the game's `www/js` folder and adds one `<script>` tag to `www/index.html`. No other game files are changed.
+
+## Development
+
+You need Node 24, Python 3 and `make`.
+
+```
+make dev-setup   # install the dependencies and linters
+make dev         # install your working copy into the Steam games on this machine (Linux)
+```
+
+Run `make` to see the other targets, and see [ARCHITECTURE.md](ARCHITECTURE.md) for how the mod fits together.
 
 ## License
 
