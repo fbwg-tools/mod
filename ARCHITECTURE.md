@@ -16,8 +16,8 @@ A mod that adds a **Custom** button to the main menu of the Steam versions of *F
 | Format              | `make format`                                | Run |
 | Install (Linux)     | `./install.sh ["<game folder>"...]`          | Run on copies of both games' `index.html`; the Steam search was not run |
 | Uninstall (Linux)   | `./install.sh --uninstall ["<game folder>"...]` | Same |
-| Install (Windows)   | `install.bat [-Games "<game folder>"]`       | _Unverified_: no PowerShell on this machine |
-| Uninstall (Windows) | `install.bat -Uninstall`                     | _Unverified_: same |
+| Install (Windows)   | `install.bat [-Games "<game folder>"]`       | `install.ps1` is tested in CI on a fake game; `install.bat` and the Steam search are _unverified_, as they need a Windows machine |
+| Uninstall (Windows) | `install.bat -Uninstall`                     | Same |
 
 To try a change, run the installer again and restart the game: it copies the script, it does not link it. Without a folder argument, the installers modify every game found in the real Steam libraries.
 
