@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "fbwg-mod",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/build.js"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test \"tests/*.test.js\""
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": [
+          "eslint .",
+          "prettier --check \"**/*.js\"",
+          ".venv/bin/shellcheck install.sh scripts/*.sh",
+          ".venv/bin/shfmt --diff install.sh scripts/*.sh",
+          "scripts/lint-powershell.sh"
+        ]
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "parallel": false,
+        "commands": ["prettier --write \"**/*.js\"", ".venv/bin/shfmt --write install.sh scripts/*.sh"]
+      }
+    }
+  }
+}
