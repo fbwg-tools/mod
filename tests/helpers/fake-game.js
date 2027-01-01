@@ -246,7 +246,7 @@ export function startGame({ propertiesAsList = false } = {}) {
         async loadedLevel() {
             const text = await new Promise((resolve, reject) => {
                 const request = new window.XMLHttpRequest();
-                request.open('GET', 'data/custom-level.json', true);
+                request.open('GET', 'data/custom-level.json?v=dev-no-cache', true);
                 request.onload = () => resolve(request.responseText);
                 request.onerror = () => reject(new Error('The game could not load data/custom-level.json'));
                 request.send();

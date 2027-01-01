@@ -11,10 +11,10 @@
     let playing = null; // `loaded` while that level is running
     let returning = false; // whether the browser has to open on the next main menu
 
-    // Send the game's request for the custom level to our JSON instead
+    // Send the game's request for the custom level to our JSON instead. The game adds `?v=dev-no-cache` to it.
     const realOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-        if (loaded && String(url) === 'data/' + FILENAME) url = loaded.url;
+        if (loaded && String(url).split('?')[0] === 'data/' + FILENAME) url = loaded.url;
         return realOpen.call(this, method, url, ...(rest.length ? rest : [true]));
     };
 

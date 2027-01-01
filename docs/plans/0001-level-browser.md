@@ -75,7 +75,7 @@ export function startGame({ propertiesAsList = false } = {}) {
 - `menu.skipToLevel(level)` calls `game.state.fade('level', true, false, level)`. Finish and quit call `game.state.fade('levelMenu', true, false, temple)`.
 - `state.fade` ignores calls while `fading` is set. Otherwise it changes the state, and for `menu` calls `afterAddContent` and then `layoutContent` on a `Menu` while `fading` is still set, and only then clears it. The fake does all of this synchronously.
 - The game's keyboard listeners are on `window`, in the bubble phase. That is what `gameKeys` records.
-- The game requests exactly `data/custom-level.json`, through `XMLHttpRequest`.
+- The game requests `data/custom-level.json?v=dev-no-cache`, through `XMLHttpRequest`.
 
 The fake `XMLHttpRequest` is on the window before the loader runs, because the loader patches its prototype. It supports `open`, `send`, `abort`, `timeout`, `status`, `responseText` and `onload`, `onerror` and `ontimeout`. `wait` fires `ontimeout` on requests that have been open for `timeout` milliseconds. Answering an aborted or finished request does nothing, as in a browser. A `blob:` URL gives the blob made by the fake `URL.createObjectURL`; those requests aren't in `requests`. `URL.revokeObjectURL` must exist too, as jsdom has neither.
 
@@ -95,7 +95,7 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 - **Needs:** core
 - **Owns:** `custom-level-loader.js`, `tests/custom-level-loader.test.js`, `tests/level-browser.test.js`
 - **Brief:** Build everything under **Contract**, **UI** and **Decisions** of the spec, test-first, with one or more tests for each criterion under "In the tests". Move the existing tests to the helper, with the extra click on **Load your own...**, and put the new ones in `tests/level-browser.test.js`. Stay within what Chromium 66 has, including its DOM: ESLint only catches syntax, so no `replaceChildren` or `inset`, and no `gap` in a flexbox.
-  - **Patched `open`:** swap in `levelUrl` only when the URL is exactly `'data/' + FILENAME`. It now matches any URL with that name in it.
+  - **Patched `open`:** swap in `levelUrl` only when the URL without its query is exactly `'data/' + FILENAME`. It now matches any URL with that name in it.
   - **Requests:** `request(url, onDone, onFail)` returns a function that cancels it with `abort`. Anything but 2xx goes to `onFail`. Keep one cancel function for the index and one for the level, and call the old one before starting a new request. `new URL(entry.url, INDEX_URL)` can throw, which counts as a failure.
   - **Cancelling:** **Close** and Escape cancel both requests. **Load your own...** cancels only the level, and clears its message.
   - **Playing:** replace the boolean `playing` in a way that also remembers whether the level came from the browser. Every `play` sets that, so a pasted level after one from the browser returns to the plain menu. Retrying a level fades to `level` with the same filename, and must not lose it. Check the level before changing anything, so a rejected level leaves the state as it was.
@@ -137,3 +137,4 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 
 - **Core:** `startGame()` also has `retryLevel()`, so that retrying can be tested. Both games retry with `state.fade('level', true, false, this.levelData)`. Retrying a level from the browser restarts it as normal; the browser comes back only after finishing or quitting.
 - **Integration:** `make dev` now also enables the DevTools in both games, through `install.sh --devtools`, to debug a hang when loading a level from the browser in the real game.
+- **Core and A:** the plan said the games request exactly `data/custom-level.json`, but Phaser's cache buster adds `?v=dev-no-cache`, so no custom level loaded in the real games. The fake game now adds it too, and the loader ignores the query.

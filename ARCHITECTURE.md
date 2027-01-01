@@ -43,7 +43,7 @@ All steps are in [`custom-level-loader.js`](custom-level-loader.js), except wher
 4. Picking a level requests its `url`, resolved against `INDEX_URL`, and passes the answer to `play`. **Load your own...** calls `openDialog` instead, where submitting passes the pasted JSON or the file to `play`. Errors thrown by `play` appear in the screen that called it.
 5. `play` calls `parseLevel`, which validates the level, drops incomplete hints and converts object properties to the format this game reads. Only then does it replace `loaded`, which holds `{ url, fromBrowser }`: a blob URL of the result, and whether the level came from the browser.
 6. `play` calls the game's own `menu.skipToLevel` with the fake filename `custom-level.json`. The patched `state.fade` sees that name and sets `playing` to `loaded`.
-7. The game's level state requests `data/custom-level.json`. The wrapped `open` swaps in the blob URL for exactly that address, so a published level with the same filename still comes from the site.
+7. The game's level state requests `data/custom-level.json?v=dev-no-cache`. The wrapped `open` swaps in the blob URL for exactly that address, whatever the query, so a published level with the same filename still comes from the site.
 8. On finish or quit, the game fades to `levelMenu`. While `playing` is set, the patched `fade` copies its `fromBrowser` to `returning` and goes to `menu` instead, which sets `playing` back to `null`.
 9. If `returning` is set, the patched `afterAddContent` clears it and reopens the browser on the new menu, with the same list, search and scroll position, and without a new request.
 
@@ -66,7 +66,7 @@ On retry, the game fades from `level` straight to `level` with the same level da
 - **The browser depends on the endpoint and its `v1` format**, which live in the [levels repository](https://github.com/fbwg-tools/levels). If either changes, the list fails to load or misses levels. **Load your own...** keeps working.
 - **Old versions keep using the `INDEX_URL` they shipped with**, as players update the mod by hand. After a move, the old address has to stay online for as long as those versions are in use.
 - **`make build` packs the last commit**, not uncommitted changes, because it uses `git archive`.
-- **The patches rely on game internals.** Module paths, `skipToLevel`, `state.fade`, the `level`, `levelMenu` and `menu` state names, the exact address `data/custom-level.json` and the `|no-locale` suffix all come from the minified bundle, so a game update can break any of them. Recheck against `init.js` of both games.
+- **The patches rely on game internals.** Module paths, `skipToLevel`, `state.fade`, the `level`, `levelMenu` and `menu` state names, the address `data/custom-level.json` and the `|no-locale` suffix all come from the minified bundle, so a game update can break any of them. Recheck against `init.js` of both games.
 - **Object properties differ per game.** Elements reads an object, Fairy Tales a list. A change that works in one game can break the other, so test both.
 - **The installers match an exact string.** They look for the RequireJS `<script>` ending in `index.html` (`anchor`) and stop at the first game without it, leaving later games untouched.
 - **Changing the script name or tag strands old installs.** The installers recognise an earlier install only by the exact current `mod` and `tag` values.
