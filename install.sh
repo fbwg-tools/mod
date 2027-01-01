@@ -70,7 +70,8 @@ for game in "${games[@]}"; do
             rm -f "$index.tmp"
         fi
         if $devtools && ! grep -qF "$devtools_mark" "$main"; then
-            sed -i.tmp "s|devTools: false|devTools: true /* fbwg-mod */|; 1s|^|$devtools_line\n|" "$main"
+            sed -i.tmp "s|devTools: false|devTools: true /* fbwg-mod */|; 1s|^|$devtools_line\\
+|" "$main"
             rm -f "$main.tmp"
         fi
         echo "Installed into $game"
