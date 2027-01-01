@@ -41,14 +41,14 @@ The installer copies `custom-level-loader.js` into the game's `www/js` folder an
 
 ## Development
 
-You need Node 24, Python 3 and `make`.
+You need Node 24, Python 3 and [notch](https://github.com/mosskernel/notch-cli#installing-a-release) 0.3.0 or later, which runs the tasks.
 
 ```
-make dev-setup   # install the dependencies and linters
-make dev         # install your working copy into the Steam games on this machine, with DevTools on Ctrl+Shift+I (Linux)
+notch run dev-setup   # install the dependencies, linters and git hooks
+notch run dev         # install your working copy into the Steam games on this machine, with DevTools on Ctrl+Shift+I (Linux)
 ```
 
-Run `make` to see the other targets, and see [ARCHITECTURE.md](ARCHITECTURE.md) for how the mod fits together.
+Run `notch project` to see the other targets, and see [ARCHITECTURE.md](ARCHITECTURE.md) for how the mod fits together.
 
 ## License
 
