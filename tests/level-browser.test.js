@@ -13,7 +13,7 @@ const indexOf = (...levels) => JSON.stringify({ levels });
 /** A level that can be told apart from others by its `marker`. */
 const levelText = (marker) => JSON.stringify({ ...createLevel(), marker });
 
-const isOpen = (screen) => screen !== null && !screen.hidden;
+const isOpen = (screen) => screen?.hidden === false;
 
 /** Starts a game and opens the browser in it, with the index still loading. */
 function openLoading(options) {
@@ -331,7 +331,9 @@ test('picking a second level starts only that one, whichever answer arrives firs
         assert.equal(message(game), 'Loading Ice Cave...');
 
         const requests = { lava: game.requests[1], ice: game.requests[2] };
-        for (const name of order) requests[name].respond(200, levelText(name));
+        for (const name of order) {
+            requests[name].respond(200, levelText(name));
+        }
 
         assert.equal(game.started.length, 1);
         assert.equal((await game.loadedLevel()).marker, 'ice');
@@ -527,7 +529,9 @@ test('no key reaches the game from either screen, also with the focus on the pag
     for (const unfocus of [false, true]) {
         const game = openFilled();
         const press = (key) => {
-            if (unfocus) game.window.document.activeElement.blur();
+            if (unfocus) {
+                game.window.document.activeElement.blur();
+            }
             game.press(key);
         };
 
@@ -606,7 +610,9 @@ test('no click or scroll reaches the game from either screen', () => {
     const game = openFilled();
     const reached = [];
     const types = ['mousedown', 'mouseup', 'click', 'wheel'];
-    for (const type of types) game.window.addEventListener(type, () => reached.push(type));
+    for (const type of types) {
+        game.window.addEventListener(type, () => reached.push(type));
+    }
     const fireOn = (screen) =>
         types.forEach((type) => screen.dispatchEvent(new game.window.MouseEvent(type, { bubbles: true })));
 

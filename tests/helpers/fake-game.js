@@ -126,6 +126,12 @@ function installNetwork(window) {
  *
  * @param {{ propertiesAsList?: boolean }} [options] `propertiesAsList` is true for Fairy Tales, which
  *     reads object properties as a list, and false for Elements
+ * @returns {object} the page and the game, with the members below and:
+ *     - `started`: the data of every level that started, such as its `filename`, in order
+ *     - `requests`: every web request that was sent, in order. Each has its `url`, and is answered with
+ *       `respond(status, body)` or `fail()`
+ *     - `gameKeys`: the key of every `keydown`, `keyup` and `keypress` that reached the game, in order
+ *     - `wait(seconds)`: moves the clock of the requests, which makes the overdue ones time out
  */
 export function startGame({ propertiesAsList = false } = {}) {
     const { window } = new JSDOM('<body></body>', { runScripts: 'outside-only', url: 'file:///game/index.html' });
@@ -149,7 +155,9 @@ export function startGame({ propertiesAsList = false } = {}) {
 
                 this.fading = true;
                 current = name;
-                if (name === 'level') started.push(data);
+                if (name === 'level') {
+                    started.push(data);
+                }
                 if (name === 'menu') {
                     menu = new Menu();
                     menu.afterAddContent();

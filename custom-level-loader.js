@@ -14,7 +14,9 @@
     // Send the game's request for the custom level to our JSON instead. The game adds `?v=dev-no-cache` to it.
     const realOpen = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-        if (loaded && String(url).split('?')[0] === 'data/' + FILENAME) url = loaded.url;
+        if (loaded && String(url).split('?')[0] === `data/${FILENAME}`) {
+            url = loaded.url;
+        }
         return realOpen.call(this, method, url, ...(rest.length ? rest : [true]));
     };
 
@@ -24,8 +26,11 @@
         xhr.open('GET', url);
         xhr.timeout = REQUEST_TIMEOUT;
         xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) onDone(xhr.responseText);
-            else onFail();
+            if (xhr.status >= 200 && xhr.status < 300) {
+                onDone(xhr.responseText);
+            } else {
+                onFail();
+            }
         };
         xhr.onerror = () => onFail();
         xhr.ontimeout = () => onFail();
@@ -39,6 +44,7 @@
     function convertProperties(properties, asList) {
         if (Array.isArray(properties) === asList) return properties;
         if (asList) return Object.keys(properties).map((name) => ({ name, value: properties[name] }));
+
         const object = {};
         properties.forEach((p) => {
             object[p.name] = p.value;
@@ -89,9 +95,13 @@
         });
 
         for (const l of map.layers) {
-            if (/^Tutorial/.test(l.name) && l.objects) l.objects = completeHints(l.objects);
+            if (/^Tutorial/.test(l.name) && l.objects) {
+                l.objects = completeHints(l.objects);
+            }
             for (const o of l.objects || []) {
-                if (o.properties) o.properties = convertProperties(o.properties, asList);
+                if (o.properties) {
+                    o.properties = convertProperties(o.properties, asList);
+                }
             }
         }
         return map;
@@ -103,11 +113,15 @@
         const asList = Array.isArray(game.cache.getJSON('Objects').tiles);
         const map = parseLevel(text, asList);
 
-        if (loaded) URL.revokeObjectURL(loaded.url);
+        if (loaded) {
+            URL.revokeObjectURL(loaded.url);
+        }
         loaded = { url: URL.createObjectURL(new Blob([JSON.stringify(map)])), fromBrowser };
 
         // The level takes its looks from the current temple, which is unset until one is visited
-        if (!game.currentTemple) game.currentTemple = game.progress.get('temples')[0];
+        if (!game.currentTemple) {
+            game.currentTemple = game.progress.get('temples')[0];
+        }
         if (game.menuMusic) {
             game.menuMusic.fadeOut(500);
             game.menuMusic.onFadeComplete.addOnce((music) => music.stop());
@@ -206,8 +220,11 @@
             'keydown',
             (e) => {
                 if (!e.repeat) {
-                    if (!openScreen) pressed.delete(keyOf(e));
-                    else if (!seenByGame.has(keyOf(e))) pressed.add(keyOf(e));
+                    if (!openScreen) {
+                        pressed.delete(keyOf(e));
+                    } else if (!seenByGame.has(keyOf(e))) {
+                        pressed.add(keyOf(e));
+                    }
                 }
                 if (!openScreen && !pressed.has(keyOf(e))) {
                     seenByGame.add(keyOf(e));
@@ -215,14 +232,18 @@
                 }
 
                 e.stopImmediatePropagation();
-                if (openScreen && e.key === 'Escape' && !e.repeat) openScreen.onEscape();
+                if (openScreen && e.key === 'Escape' && !e.repeat) {
+                    openScreen.onEscape();
+                }
             },
             true,
         );
         window.addEventListener(
             'keypress',
             (e) => {
-                if (openScreen || pressed.has(keyOf(e))) e.stopImmediatePropagation();
+                if (openScreen || pressed.has(keyOf(e))) {
+                    e.stopImmediatePropagation();
+                }
             },
             true,
         );
@@ -230,7 +251,9 @@
             'keyup',
             (e) => {
                 seenByGame.delete(keyOf(e));
-                if (pressed.delete(keyOf(e))) e.stopImmediatePropagation();
+                if (pressed.delete(keyOf(e))) {
+                    e.stopImmediatePropagation();
+                }
             },
             true,
         );
@@ -256,8 +279,11 @@
     }
 
     let browser = null;
+
     function openBrowser(menu) {
-        if (!browser) browser = createBrowser();
+        if (!browser) {
+            browser = createBrowser();
+        }
         browser.open(menu);
     }
 
@@ -445,8 +471,11 @@
     }
 
     let dialog = null;
+
     function openDialog(menu, onBack) {
-        if (!dialog) dialog = createDialog();
+        if (!dialog) {
+            dialog = createDialog();
+        }
         dialog.open(menu, onBack);
     }
 
