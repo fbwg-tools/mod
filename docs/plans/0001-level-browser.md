@@ -105,7 +105,7 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
   - **Safety:** anything from the endpoint goes through `textContent`. `innerHTML` is only for the fixed markup.
   - **Look:** share the styles of the current dialog between both screens instead of copying them. The list scrolls by itself, and long names and makers wrap or are cut off with an ellipsis. Focused buttons are clearly visible.
 - **Verify:** `make test && make lint`
-- [ ] Done
+- [x] Done
 
 ### B. The README explains the browser
 
@@ -113,7 +113,7 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 - **Owns:** `README.md`
 - **Brief:** Rewrite **Use**: **Custom** opens the list of levels from the [levels site](https://fbwg-tools.github.io/levels/), how to search and play one, that finishing or quitting leads back to the list, and that this needs internet. Then **Load your own...** for pasting JSON or opening a file, which works offline. Keep the existing bullets on what a level must contain, the look and the save. Mention that a new level can take about 10 minutes to show up. Use the labels exactly as in the spec.
 - **Verify:** every label and claim matches the spec.
-- [ ] Done
+- [x] Done
 
 ### C. `ARCHITECTURE.md` describes the new flow
 
