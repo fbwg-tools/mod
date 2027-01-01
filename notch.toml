@@ -1,0 +1,47 @@
+[project]
+name = "fbwg-mod"
+version = "0.1.0"
+description = "Play custom levels in the Steam versions of Fireboy & Watergirl"
+
+[targets.dev-setup]
+description = "Set up a clone: git hooks, dependencies and linters"
+command = [
+    "git config core.hooksPath .githooks",
+    "npm ci",
+    "python3 -m venv .venv",
+    ".venv/bin/pip install --quiet --requirement requirements-dev.txt",
+]
+
+[targets.dev]
+description = "Install the working copy into the Steam games on this machine, with DevTools (Linux)"
+command = "./install.sh --devtools"
+
+[targets.build]
+description = "Pack the last commit into dist/fbwg-mod.zip"
+command = "node scripts/build.js"
+
+[targets.test]
+description = "Run every test"
+command = 'node --test "tests/*.test.js"'
+
+[targets.lint]
+description = "Run the linters and check formatting"
+command = [
+    "npx eslint .",
+    'npx prettier --check "**/*.js"',
+    ".venv/bin/shellcheck install.sh scripts/*.sh .githooks/*",
+    ".venv/bin/shfmt --diff install.sh scripts/*.sh .githooks/*",
+    "scripts/lint-powershell.sh",
+]
+
+[targets.format]
+description = "Format the JavaScript and shell scripts"
+command = ['npx prettier --write "**/*.js"', ".venv/bin/shfmt --write install.sh scripts/*.sh .githooks/*"]
+
+[targets.clean]
+description = "Remove build output"
+command = "rm -rf dist"
+
+[targets.package]
+description = "Build what a release ships into an empty dist"
+command = ["rm -rf dist", "node scripts/build.js"]

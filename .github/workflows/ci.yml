@@ -12,9 +12,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  NX_NO_CLOUD: true
-
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -24,8 +21,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: make dev-setup
-      - run: make lint
+      - uses: mosskernel/notch-action/install@v1
+      - run: notch run dev-setup
+      # --force never trusts an earlier result, and --keep-going reports every failure
+      - run: notch run -j auto --keep-going --force lint
 
   build-test:
     strategy:
@@ -43,9 +42,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Install make
-        if: runner.os == 'Windows'
-        run: command -v make || choco install make --no-progress -y
       - run: npm ci
-      - run: make build
-      - run: make test
+      - uses: mosskernel/notch-action/install@v1
+      - run: notch run -j auto --keep-going --force build test

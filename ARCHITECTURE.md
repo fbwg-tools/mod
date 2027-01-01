@@ -2,18 +2,18 @@
 
 Verified against 3ace60d on 2027-01-01, by reading the code, running the tests and linters, using the level browser in desktop Chromium with a stand-in game, and playing levels through it in both games on Linux through Proton. The game versions were last recorded on 2026-12-29: Elements v3.0.13 and Fairy Tales v3.1.13.
 
-A mod that adds a **Custom** button to the main menu of the Steam versions of *Fireboy & Watergirl: Elements* and *Fairy Tales*, which opens a list of the levels on the [levels site](https://fbwg-tools.github.io/levels/), and also plays a level from pasted JSON or a file. It is one browser script that patches the running game, plus an installer per platform that copies the script into the game and adds a `<script>` tag. The script is shipped as it is, without bundling, and serves both games. Node, Nx and the linters are only for development.
+A mod that adds a **Custom** button to the main menu of the Steam versions of *Fireboy & Watergirl: Elements* and *Fairy Tales*, which opens a list of the levels on the [levels site](https://fbwg-tools.github.io/levels/), and also plays a level from pasted JSON or a file. It is one browser script that patches the running game, plus an installer per platform that copies the script into the game and adds a `<script>` tag. The script is shipped as it is, without bundling, and serves both games. Node, notch and the linters are only for development.
 
 ## Commands
 
 | Task                | Command                                      | Status |
 |---------------------|----------------------------------------------|--------|
-| Set up              | `make dev-setup`                             | Run |
-| Try it in the games | `make dev` (`./install.sh --devtools`)       | Run; changes the real Steam games             |
-| Pack the zip        | `make build`                                 | Run |
-| Test                | `make test`                                  | Run |
-| Lint                | `make lint`                                  | Run; skips `install.ps1` when `pwsh` is missing |
-| Format              | `make format`                                | Run |
+| Set up              | `notch run dev-setup`                        | Run |
+| Try it in the games | `notch run dev` (`./install.sh --devtools`)  | Run; changes the real Steam games             |
+| Pack the zip        | `notch run build`                            | Run |
+| Test                | `notch run test`                             | Run |
+| Lint                | `notch run lint`                             | Run; skips `install.ps1` when `pwsh` is missing |
+| Format              | `notch run format`                           | Run |
 | Install (Linux)     | `./install.sh ["<game folder>"...]`          | Run on copies of both games' `index.html`; the Steam search was not run |
 | Uninstall (Linux)   | `./install.sh --uninstall ["<game folder>"...]` | Same |
 | Install (Windows)   | `install.bat [-Games "<game folder>"]`       | `install.ps1` is tested in CI on a fake game; `install.bat` and the Steam search are _unverified_, as they need a Windows machine |
@@ -28,7 +28,8 @@ To try a change, run the installer again and restart the game: it copies the scr
 - [`install.ps1`](install.ps1): the same for Windows, finding Steam through the registry. [`install.bat`](install.bat) is a double-clickable wrapper around it.
 - [`README.md`](README.md): user documentation, including what a level must contain.
 - [`tests/`](tests/): runs the loader in jsdom, and this platform's installer on a fake game folder. Neither needs the games or the internet. [`tests/helpers/fake-game.js`](tests/helpers/fake-game.js) is the stand-in for the game and the levels site.
-- [`scripts/`](scripts/): packing and PowerShell linting, called by the Nx targets in [`project.json`](project.json). The [`Makefile`](Makefile) is the front door to those.
+- [`scripts/`](scripts/): packing and PowerShell linting, called by the notch targets in [`notch.toml`](notch.toml), which also holds the version.
+- [`.githooks/`](.githooks/): rejects commits that aren't Conventional Commits, as notch leaves those out of the version and the changelog.
 - [`.github/workflows/`](.github/workflows/): CI on Linux and Windows, the release pull request, and the release itself.
 
 The game's code is not in this repo. It is one minified bundle, `<game>/resources/app/www/js/init.js`. Its levels, useful as test input, are the `levels/*.json` files under `<game>/resources/app/www/data/`.
@@ -65,7 +66,7 @@ On retry, the game fades from `level` straight to `level` with the same level da
 - **Answers from the levels site are untrusted.** The game's page has full access to Node, so a script that gets into it can do anything on the player's computer. Never put a name, maker or error message in the page as HTML, and only parse a level as JSON.
 - **The browser depends on the endpoint and its `v1` format**, which live in the [levels repository](https://github.com/fbwg-tools/levels). If either changes, the list fails to load or misses levels. **Load your own...** keeps working.
 - **Old versions keep using the `INDEX_URL` they shipped with**, as players update the mod by hand. After a move, the old address has to stay online for as long as those versions are in use.
-- **`make build` packs the last commit**, not uncommitted changes, because it uses `git archive`.
+- **`notch run build` packs the last commit**, not uncommitted changes, because it uses `git archive`.
 - **The patches rely on game internals.** Module paths, `skipToLevel`, `state.fade`, the `level`, `levelMenu` and `menu` state names, the address `data/custom-level.json` and the `|no-locale` suffix all come from the minified bundle, so a game update can break any of them. Recheck against `init.js` of both games.
 - **Object properties differ per game.** Elements reads an object, Fairy Tales a list. A change that works in one game can break the other, so test both.
 - **The installers match an exact string.** They look for the RequireJS `<script>` ending in `index.html` (`anchor`) and stop at the first game without it, leaving later games untouched.

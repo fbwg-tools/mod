@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-    { ignores: ['dist/', '.nx/', '.venv/', '.claude/'] },
+    { ignores: ['dist/', '.venv/', '.claude/'] },
     js.configs.recommended,
     {
         rules: {
