@@ -12,8 +12,8 @@ dev-setup: ## Install the dependencies and linters
 	python3 -m venv .venv
 	.venv/bin/pip install --quiet --requirement requirements-dev.txt
 
-dev: ## Install the working copy into the Steam games on this machine (Linux)
-	./install.sh
+dev: ## Install the working copy into the Steam games on this machine, with DevTools (Linux)
+	./install.sh --devtools
 
 build: ## Pack the last commit into dist/fbwg-mod.zip
 	$(NX) run fbwg-mod:build
