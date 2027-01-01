@@ -174,16 +174,16 @@ Load your own:
 
 By hand, in both Elements and Fairy Tales:
 
-- [ ] The browser loads the index from GitHub Pages, and a published level can be played from start to finish.
-- [ ] Finishing and quitting each lead back to the browser, with the same search and scroll position.
-- [ ] With the internet off, the failed state appears, and **Try again** works once it is back on.
-- [ ] At 1280 × 720 and in fullscreen, the browser fits the window and shows the published levels.
-- [ ] Everything can be reached and used with only the keyboard, and the game doesn't react to typing, clicking or scrolling in the browser.
+- [x] The browser loads the index from GitHub Pages, and a published level can be played from start to finish.
+- [x] Finishing and quitting each lead back to the browser, with the same search and scroll position.
+- [x] With the internet off, the failed state appears, and **Try again** works once it is back on.
+- [x] At 1280 × 720 and in fullscreen, the browser fits the window and shows the published levels.
+- [x] Everything can be reached and used with only the keyboard, and the game doesn't react to typing, clicking or scrolling in the browser.
 
 By hand, in desktop Chromium with a stand-in index, as the endpoint has too few levels for this:
 
-- [ ] At 1280 × 720 and 1920 × 1080, a list of 200 levels scrolls, and a name of 64 characters with a maker of 39 doesn't overflow.
+- [x] At 1280 × 720 and 1920 × 1080, a list of 200 levels scrolls, and a name of 64 characters with a maker of 39 doesn't overflow.
 
 Documentation:
 
-- [ ] The README explains how to play levels from the browser and how to load your own. `ARCHITECTURE.md` describes the new flow.
+- [x] The README explains how to play levels from the browser and how to load your own. `ARCHITECTURE.md` describes the new flow.
