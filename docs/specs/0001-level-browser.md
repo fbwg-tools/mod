@@ -135,42 +135,42 @@ In the tests, with a stand-in for the game and the endpoint:
 
 List:
 
-- [ ] Clicking **Custom** requests the index once, and shows **Loading levels...** until the answer arrives.
-- [ ] An index with two levels shows both, with name and maker, in the order of the index.
-- [ ] An empty `levels` shows **There are no levels yet.**
-- [ ] An entry with a missing or non-string `name`, `maker` or `url` is left out, and the others are shown. An unknown field changes nothing.
-- [ ] A network error, a 404, invalid JSON, JSON that is `null`, and JSON without a list in `levels` each show the failed state.
-- [ ] An answer that isn't complete after 15 seconds shows the failed state. One that is complete before that is shown.
-- [ ] **Try again** requests the index again, and shows the list if that succeeds.
-- [ ] A name and a maker with HTML in them show up as plain text, in the list and in messages, and add no elements to the page.
+- [x] Clicking **Custom** requests the index once, and shows **Loading levels...** until the answer arrives.
+- [x] An index with two levels shows both, with name and maker, in the order of the index.
+- [x] An empty `levels` shows **There are no levels yet.**
+- [x] An entry with a missing or non-string `name`, `maker` or `url` is left out, and the others are shown. An unknown field changes nothing.
+- [x] A network error, a 404, invalid JSON, JSON that is `null`, and JSON without a list in `levels` each show the failed state.
+- [x] An answer that isn't complete after 15 seconds shows the failed state. One that is complete before that is shown.
+- [x] **Try again** requests the index again, and shows the list if that succeeds.
+- [x] A name and a maker with HTML in them show up as plain text, in the list and in messages, and add no elements to the page.
 
 Search:
 
-- [ ] `lava`, `LAVA` and `sam lava` each find _Lava Maze_ by Sam. `lava alex` doesn't.
-- [ ] Spaces around the text make no difference, and only spaces show all levels.
-- [ ] A search without matches shows **No levels found.**, and clearing it shows all levels.
-- [ ] Text typed while the index is loading is applied when the list appears.
+- [x] `lava`, `LAVA` and `sam lava` each find _Lava Maze_ by Sam. `lava alex` doesn't.
+- [x] Spaces around the text make no difference, and only spaces show all levels.
+- [x] A search without matches shows **No levels found.**, and clearing it shows all levels.
+- [x] Text typed while the index is loading is applied when the list appears.
 
 Playing:
 
-- [ ] Picking a level requests its `url`, resolved against the URL of the index, and starts it with properties in the format of the running game.
-- [ ] No level is requested before one is picked.
-- [ ] A level named `custom-level` loads from the endpoint, also after another custom level was played.
-- [ ] A level that gives a 404, a network error or no answer in 15 seconds shows **Couldn't load** with its name. The browser stays open, and another level can be picked.
-- [ ] A level that `parseLevel` rejects shows the reason, and doesn't start.
-- [ ] Picking a second level while the first is loading starts only the second, whichever answer arrives first.
-- [ ] Closing the browser, or opening **Load your own...**, while a level is loading means it doesn't start.
+- [x] Picking a level requests its `url`, resolved against the URL of the index, and starts it with properties in the format of the running game.
+- [x] No level is requested before one is picked.
+- [x] A level named `custom-level` loads from the endpoint, also after another custom level was played.
+- [x] A level that gives a 404, a network error or no answer in 15 seconds shows **Couldn't load** with its name. The browser stays open, and another level can be picked.
+- [x] A level that `parseLevel` rejects shows the reason, and doesn't start.
+- [x] Picking a second level while the first is loading starts only the second, whichever answer arrives first.
+- [x] Closing the browser, or opening **Load your own...**, while a level is loading means it doesn't start.
 
 Returning:
 
-- [ ] After a level from the browser, the game goes to the main menu and the browser opens with the same search and list, without requesting the index again.
-- [ ] After a pasted level or one from a file, the main menu opens without the browser, also if a level from the browser was played before.
-- [ ] After returning and closing the browser, **Custom** opens it with an empty search and requests the index again.
+- [x] After a level from the browser, the game goes to the main menu and the browser opens with the same search and list, without requesting the index again.
+- [x] After a pasted level or one from a file, the main menu opens without the browser, also if a level from the browser was played before.
+- [x] After returning and closing the browser, **Custom** opens it with an empty search and requests the index again.
 
 Load your own:
 
-- [ ] **Load your own...** opens the dialog, also while the index is loading and after it failed. Pasting a level and opening a file work as before, including their error messages.
-- [ ] **Back** and Escape return to the browser with its search intact. Escape in the browser closes it.
+- [x] **Load your own...** opens the dialog, also while the index is loading and after it failed. Pasting a level and opening a file work as before, including their error messages.
+- [x] **Back** and Escape return to the browser with its search intact. Escape in the browser closes it.
 
 By hand, in both Elements and Fairy Tales:
 
