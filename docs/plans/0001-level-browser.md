@@ -2,7 +2,7 @@
 
 - **Spec:** [0001](../specs/0001-level-browser.md)
 - **Branch:** `feat/level-browser`
-- **Status:** Draft
+- **Status:** Approved
 
 ## Tree
 
@@ -128,7 +128,7 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 - **Verify:**
   - **Criteria under "In the tests":** `make test && make lint`, with each criterion matched to a test.
   - **In Chromium, before the games:** with the `browser` skill, open a throwaway page outside the repo that runs the loader with a small fake `requirejs` and `Menu`, and an index of 200 levels, one of them with a name of 64 characters and a maker of 39. At 1280 × 720 and 1920 × 1080: the list scrolls while the rest stays in place, nothing overflows, and every state of the spec looks right. With only the keyboard: search, pick a level, **Load your own...**, **Back**, **Close**. This is a newer Chromium, so it doesn't replace the games.
-  - **Criteria under "By hand":** ask the user before running `make dev`, which changes the real Steam games. The user then walks through them in both Elements and Fairy Tales. The live index has one level, so a long list is only checked in Chromium unless the user wants a build with a test index.
+  - **Criteria under "By hand":** ask the user before running `make dev`, which changes the real Steam games. The user then walks through them in both Elements and Fairy Tales. The live index has one level, which is enough there: the long list is only checked in Chromium.
   - **Documentation:** `README.md` and `ARCHITECTURE.md` against the finished code.
 - [ ] Done
 
