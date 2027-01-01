@@ -50,6 +50,7 @@ export function startGame({ propertiesAsList = false } = {}) {
         requests, // every request to the endpoint, oldest first, see below
         clickCustom() {}, // clicks the Custom button of the current menu
         leaveLevel() {}, // what the game does on both finish and quit
+        retryLevel() {}, // what the game does on retry: starts the same level again
         loadedLevel() {}, // async: requests `data/custom-level.json` as the game does, and returns the parsed answer
         wait(seconds) {}, // passes time for the requests
         browser, // the element #custom-level-browser, or null

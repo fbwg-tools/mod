@@ -235,6 +235,13 @@ export function startGame({ propertiesAsList = false } = {}) {
             game.state.fade('levelMenu', true, false, game.currentTemple);
         },
 
+        /** Does what the game does on retry: starts the same level again. */
+        retryLevel() {
+            if (current !== 'level') throw new Error(`There is no level to retry in the state ${current}`);
+
+            game.state.fade('level', true, false, started.at(-1));
+        },
+
         /** Requests the custom level as the game does, and returns the parsed answer. */
         async loadedLevel() {
             const text = await new Promise((resolve, reject) => {
