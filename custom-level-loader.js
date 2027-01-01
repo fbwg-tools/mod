@@ -195,19 +195,24 @@
 
     // Stop the game reacting to keys while a screen is open. Listeners on the screen itself would miss
     // the keys pressed while nothing in it has the focus. The game has to miss the release of a key that
-    // closed a screen too, and has to get the release of a key that it saw being pressed.
+    // closed a screen too, and has to get the release of a key that it saw being pressed. `repeat` alone
+    // can't tell those apart: before Chromium 137 it is false on repeats while several keys are held.
     function captureKeys() {
         const pressed = new Set(); // keys that went down in a screen, and aren't released yet
+        const seenByGame = new Set(); // keys that the game saw going down, and aren't released yet
         const keyOf = (e) => e.code || e.key;
 
         window.addEventListener(
             'keydown',
             (e) => {
                 if (!e.repeat) {
-                    if (openScreen) pressed.add(keyOf(e));
-                    else pressed.delete(keyOf(e));
+                    if (!openScreen) pressed.delete(keyOf(e));
+                    else if (!seenByGame.has(keyOf(e))) pressed.add(keyOf(e));
                 }
-                if (!openScreen && !pressed.has(keyOf(e))) return;
+                if (!openScreen && !pressed.has(keyOf(e))) {
+                    seenByGame.add(keyOf(e));
+                    return;
+                }
 
                 e.stopImmediatePropagation();
                 if (openScreen && e.key === 'Escape' && !e.repeat) openScreen.onEscape();
@@ -224,6 +229,7 @@
         window.addEventListener(
             'keyup',
             (e) => {
+                seenByGame.delete(keyOf(e));
                 if (pressed.delete(keyOf(e))) e.stopImmediatePropagation();
             },
             true,

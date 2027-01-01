@@ -579,6 +579,29 @@ test('the game gets the release of a key that was held when the browser opened',
     assert.deepEqual(game.gameKeys, ['ArrowLeft', 'ArrowLeft']);
 });
 
+// Chromium before 137 sends these when several keys are held
+test('the game gets the release of a held key whose repeats are not marked as such', () => {
+    const game = openFilled();
+    playLava(game);
+    const fire = (type) =>
+        game.window.document.body.dispatchEvent(
+            new game.window.KeyboardEvent(type, { key: 'ArrowLeft', repeat: false, bubbles: true }),
+        );
+
+    fire('keydown');
+    game.leaveLevel();
+    assert.equal(isOpen(game.browser), true);
+    fire('keydown');
+    assert.deepEqual(game.gameKeys, ['ArrowLeft']);
+
+    fire('keyup');
+    assert.deepEqual(game.gameKeys, ['ArrowLeft', 'ArrowLeft']);
+
+    fire('keydown');
+    fire('keyup');
+    assert.deepEqual(game.gameKeys, ['ArrowLeft', 'ArrowLeft'], 'a new press belongs to the browser');
+});
+
 test('no click or scroll reaches the game from either screen', () => {
     const game = openFilled();
     const reached = [];
