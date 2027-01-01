@@ -1,6 +1,6 @@
 # 0001. Level browser
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2027-01-01
 
 ## Problem
@@ -59,7 +59,7 @@ The mod is a client of the [endpoint of the levels repository](https://github.co
 - A level is requested only when it is picked.
 - A request fails on a network error, on any status other than 2xx, or after 15 seconds without a complete answer.
 - Only the last request counts. An answer that arrives after the browser was closed, or after another level was picked, does nothing.
-- Requests to the endpoint are never answered with the loaded custom level, whatever the level is called. The loader now does that for every `XMLHttpRequest` with `custom-level.json` in its URL, and a published level can have that name.
+- Requests to the endpoint are never answered with the loaded custom level, whatever the level is called. A published level can be called `custom-level`, so only the game's own request for `data/custom-level.json` is answered that way. Both games add `?v=dev-no-cache` to it, so the query is ignored.
 
 ### Playing
 
@@ -121,7 +121,8 @@ The current dialog, with its title, text area, **Open file...** and **Play** unc
 - **GitHub Pages is the address for now.** It is likely to change, hence the single constant. Players update the mod by hand, so the old address has to stay online for as long as old versions are in use.
 - **No offline copy.** A failed request gives a clear message, and levels from a file keep working without internet.
 - **The mod checks levels again**, although the endpoint only has valid ones. The check also converts properties to the format of the running game, and protects against rules that differ between the repositories.
-- **Everything stays in `custom-level-loader.js`**, so the installers don't change.
+- **Everything stays in `custom-level-loader.js`**, so a normal install doesn't change. For development, `make dev` runs `install.sh --devtools`, which also changes the game's `main.js` so that Ctrl+Shift+I opens the DevTools. Elements has them turned off. `--uninstall` undoes it.
+- **Retrying a level from the browser just restarts it.** Both games go straight from the level to the same level, and the browser comes back only after finishing or quitting.
 - **The index keeps loading behind Load your own.** Only a level that is loading is cancelled there, so **Back** shows the list, or the failed state, that arrived in the meantime.
 - **Messages don't outlive what they are about.** Cancelling a level clears its **Loading...** message, and the line for messages is empty when the browser opens or comes back after a level.
 - **The search box gets the focus every time the browser appears**, so also after **Back**, after a level, and after **Try again**, whose button disappears. Enter in the search box does nothing.
