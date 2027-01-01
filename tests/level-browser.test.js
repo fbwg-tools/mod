@@ -71,6 +71,15 @@ function playPasted(game, text = levelText('pasted')) {
 
 // List
 
+test('the browser and the dialog have their titles, and the search box its placeholder', () => {
+    const game = openFilled();
+    assert.equal(game.browser.querySelector('h2').textContent, 'Custom levels');
+    assert.equal(searchBox(game).placeholder, 'Search by name or maker');
+
+    game.click(game.browser, 'Load your own...');
+    assert.equal(game.dialog.querySelector('h2').textContent, 'Play a custom level');
+});
+
 test('Custom requests the index once, and shows that it is loading until the answer arrives', () => {
     const game = openLoading();
     assert.deepEqual(
@@ -225,6 +234,19 @@ test('applies a search typed while the index is loading', () => {
     assert.equal(notice(game), 'Loading levels...');
 
     game.requests[0].respond(200, indexOf(LAVA, ICE));
+    assert.deepEqual(shown(game), ['Ice Cave by Alex']);
+});
+
+test('searching after a failure keeps the notice, and applies after Try again', () => {
+    const game = openLoading();
+    game.requests[0].fail();
+
+    game.search('ice');
+    assert.equal(notice(game), `${FAILED}|Try again`);
+
+    game.click(game.browser, 'Try again');
+    game.requests[1].respond(200, indexOf(LAVA, ICE));
+    assert.equal(searchBox(game).value, 'ice');
     assert.deepEqual(shown(game), ['Ice Cave by Alex']);
 });
 
@@ -393,7 +415,7 @@ test('after a level from the browser, it opens on the main menu as it was', () =
     assert.equal(game.requests.length, 2, 'only the first index and the level');
 
     playLava(game);
-    assert.equal(game.started.length, 2, 'the next level starts from the new menu');
+    assert.equal(game.started.length, 2, 'another level can be played');
 });
 
 test('retrying a level from the browser restarts it, and leaving it still returns to the browser', async () => {
@@ -460,6 +482,18 @@ test('after returning and closing, Custom starts over', () => {
     assert.equal(notice(game), 'Loading levels...');
     assert.equal(game.requests.length, 3);
     assert.equal(game.requests[2].url, INDEX_URL);
+});
+
+test('after returning and closing, a level of the game does not bring the browser back', () => {
+    const game = openFilled();
+    playLava(game);
+    game.leaveLevel();
+    game.click(game.browser, 'Close');
+
+    game.playGameLevel();
+
+    assert.equal(game.state, 'menu');
+    assert.equal(isOpen(game.browser), false);
 });
 
 // Load your own

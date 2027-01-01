@@ -250,6 +250,13 @@ export function startGame({ propertiesAsList = false } = {}) {
             game.state.fade('level', true, false, started.at(-1));
         },
 
+        /** Plays and leaves one of the game's own levels, and goes back to the main menu. */
+        playGameLevel() {
+            menu.skipToLevel({ id: 1, filename: 'level-1.json', time: 60 });
+            this.leaveLevel();
+            game.state.fade('menu', true, false);
+        },
+
         /** Requests the custom level as the game does, and returns the parsed answer. */
         async loadedLevel() {
             const text = await new Promise((resolve, reject) => {
