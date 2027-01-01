@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { createLevel, startGame } from './helpers/fake-game.js';
+import { createLevel, INDEX_URL, startGame } from './helpers/fake-game.js';
 
 /** Starts a game and opens the dialog in it. */
 function openDialog(options) {
@@ -83,6 +83,46 @@ test('explains why a file cannot be played', async () => {
 
     assert.equal(errorIn(game), 'This is not a level: layers or tilesets are missing');
     assert.deepEqual(game.started, []);
+});
+
+test('explains that a file cannot be read', async () => {
+    const game = openDialog();
+    game.window.FileReader = class {
+        readAsText() {
+            setTimeout(() => this.onerror());
+        }
+    };
+
+    pickFile(game, JSON.stringify(createLevel()));
+    await until(() => errorIn(game) !== '');
+
+    assert.equal(errorIn(game), 'Could not read the file');
+    assert.deepEqual(game.started, []);
+});
+
+test('after a level from a file, the main menu opens without the browser', async () => {
+    for (const playedBrowserLevel of [false, true]) {
+        const game = startGame();
+        game.clickCustom();
+        game.requests[0].respond(200, JSON.stringify({ levels: [{ name: 'Lava Maze', maker: 'Sam', url: 'a.json' }] }));
+        if (playedBrowserLevel) {
+            game.browser.querySelector('.levels button').click();
+            assert.equal(game.requests[1].url, new URL('a.json', INDEX_URL).href);
+            game.requests[1].respond(200, JSON.stringify(createLevel()));
+            game.leaveLevel();
+            assert.equal(game.browser.hidden, false);
+        }
+
+        const startedBefore = game.started.length;
+        game.click(game.browser, 'Load your own...');
+        pickFile(game, JSON.stringify(createLevel()));
+        await until(() => game.started.length > startedBefore);
+        game.leaveLevel();
+
+        assert.equal(game.state, 'menu');
+        assert.equal(game.browser.hidden, true);
+        assert.equal(game.dialog.hidden, true);
+    }
 });
 
 test('does not play a file that is read after the dialog was left', async () => {
