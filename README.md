@@ -45,7 +45,7 @@ You need Node 24, Python 3 and `make`.
 
 ```
 make dev-setup   # install the dependencies and linters
-make dev         # install your working copy into the Steam games on this machine (Linux)
+make dev         # install your working copy into the Steam games on this machine, with DevTools on Ctrl+Shift+I (Linux)
 ```
 
 Run `make` to see the other targets, and see [ARCHITECTURE.md](ARCHITECTURE.md) for how the mod fits together.

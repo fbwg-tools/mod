@@ -136,3 +136,4 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 ## Deviations
 
 - **Core:** `startGame()` also has `retryLevel()`, so that retrying can be tested. Both games retry with `state.fade('level', true, false, this.levelData)`. Retrying a level from the browser restarts it as normal; the browser comes back only after finishing or quitting.
+- **Integration:** `make dev` now also enables the DevTools in both games, through `install.sh --devtools`, to debug a hang when loading a level from the browser in the real game.

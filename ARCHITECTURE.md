@@ -9,7 +9,7 @@ A mod that adds a **Custom** button to the main menu of the Steam versions of *F
 | Task                | Command                                      | Status |
 |---------------------|----------------------------------------------|--------|
 | Set up              | `make dev-setup`                             | Run |
-| Try it in the games | `make dev` (the same as `./install.sh`)      | _Unverified_: changes the real Steam games |
+| Try it in the games | `make dev` (`./install.sh --devtools`)       | _Unverified_: changes the real Steam games |
 | Pack the zip        | `make build`                                 | Run |
 | Test                | `make test`                                  | Run |
 | Lint                | `make lint`                                  | Run; skips `install.ps1` when `pwsh` is missing |
@@ -57,7 +57,7 @@ On retry, the game fades from `level` straight to `level` with the same level da
 - Reject a level in `parseLevel` with a readable `Error` when the game would crash on it.
 - Set text from the levels site, including error messages, with `textContent`. `innerHTML` is only for the fixed markup in `createScreen`.
 - Send requests to the levels site through `request`, and cancel the previous one before starting a new one, so a late answer does nothing.
-- Keep `install.sh` and `install.ps1` equivalent. Both can be run repeatedly, and change nothing in the game but the script and its tag.
+- Keep `install.sh` and `install.ps1` equivalent. Both can be run repeatedly, and change nothing in the game but the script and its tag. Only `install.sh` has `--devtools`, for development: it also changes the game's `main.js` so that Ctrl+Shift+I opens the DevTools, and `--uninstall` undoes that.
 
 ## Hazards
 
