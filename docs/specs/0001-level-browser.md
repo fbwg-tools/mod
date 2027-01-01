@@ -122,6 +122,11 @@ The current dialog, with its title, text area, **Open file...** and **Play** unc
 - **No offline copy.** A failed request gives a clear message, and levels from a file keep working without internet.
 - **The mod checks levels again**, although the endpoint only has valid ones. The check also converts properties to the format of the running game, and protects against rules that differ between the repositories.
 - **Everything stays in `custom-level-loader.js`**, so the installers don't change.
+- **The index keeps loading behind Load your own.** Only a level that is loading is cancelled there, so **Back** shows the list, or the failed state, that arrived in the meantime.
+- **Messages don't outlive what they are about.** Cancelling a level clears its **Loading...** message, and the line for messages is empty when the browser opens or comes back after a level.
+- **The search box gets the focus every time the browser appears**, so also after **Back**, after a level, and after **Try again**, whose button disappears. Enter in the search box does nothing.
+- **An index without a single usable entry counts as empty**, and shows **There are no levels yet.**, whatever is in the search box.
+- **A `url` that can't be resolved counts as a failed request**, and shows **Couldn't load** with the name of the level.
 - **Assumption, not verified: the games can reach GitHub Pages over HTTPS.** They run Electron 3 (Chromium 66), on Linux through Proton, which has its own handling of certificates. The endpoint does allow requests from any origin. Check this in both games before building the rest.
 
 ## Acceptance criteria
