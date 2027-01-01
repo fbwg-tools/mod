@@ -121,7 +121,7 @@ Task A builds this, and the helper, the README and `ARCHITECTURE.md` rely on it.
 - **Owns:** `ARCHITECTURE.md`
 - **Brief:** Update the introduction, the layout (including `tests/helpers/`), and the flow of playing a level, now with the browser, the requests and the return. Add to the hazards: the mod depends on the endpoint and its `v1` format, old versions keep using the address they shipped with, and answers from the endpoint are untrusted on a page with full access to Node. Correct what is no longer true, such as `playing` and the matching in `open`. Update the "Verified against" line.
 - **Verify:** every function, file and state it names exists in the code.
-- [ ] Done
+- [x] Done
 
 ## Integration
 
