@@ -1,6 +1,6 @@
 # Architecture
 
-Verified against edea866 on 2027-01-01, by reading the code and running the tests and linters. The loader with the level browser has not been run in the games yet. The last recorded check against the games is from 5b5aa18 on 2026-12-29, with Elements v3.0.13 and Fairy Tales v3.1.13.
+Verified against 6ab60d9 on 2027-01-01, by reading the code, running the tests and linters, and using the level browser in desktop Chromium with a stand-in game. The loader with the level browser has not been run in the games yet. The last recorded check against the games is from 5b5aa18 on 2026-12-29, with Elements v3.0.13 and Fairy Tales v3.1.13.
 
 A mod that adds a **Custom** button to the main menu of the Steam versions of *Fireboy & Watergirl: Elements* and *Fairy Tales*, which opens a list of the levels on the [levels site](https://fbwg-tools.github.io/levels/), and also plays a level from pasted JSON or a file. It is one browser script that patches the running game, plus an installer per platform that copies the script into the game and adds a `<script>` tag. The script is shipped as it is, without bundling, and serves both games. Node, Nx and the linters are only for development.
 
