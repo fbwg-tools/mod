@@ -17,7 +17,7 @@ The tree is narrow because the spec keeps the whole mod in `custom-level-loader.
 
 - **Files:** `tests/helpers/fake-game.js`
 - **Verify:** the probe below succeeds in both games. `make test` and `make lint` pass. A throwaway script, outside the repo, uses the fake game with the **current** loader to paste a level, read it back with `loadedLevel()`, and return to the menu with `leaveLevel()`.
-- [ ] Probe done
+- [x] Probe done on 2027-01-01: both games, on Linux through Proton, loaded the index and a level with status 200
 - [ ] Done
 
 ### Probe: can the games reach the endpoint?

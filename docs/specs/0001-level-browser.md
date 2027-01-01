@@ -127,7 +127,7 @@ The current dialog, with its title, text area, **Open file...** and **Play** unc
 - **The search box gets the focus every time the browser appears**, so also after **Back**, after a level, and after **Try again**, whose button disappears. Enter in the search box does nothing.
 - **An index without a single usable entry counts as empty**, and shows **There are no levels yet.**, whatever is in the search box.
 - **A `url` that can't be resolved counts as a failed request**, and shows **Couldn't load** with the name of the level.
-- **Assumption, not verified: the games can reach GitHub Pages over HTTPS.** They run Electron 3 (Chromium 66), on Linux through Proton, which has its own handling of certificates. The endpoint does allow requests from any origin. Check this in both games before building the rest.
+- **The games can reach GitHub Pages over HTTPS.** They run Electron 3 (Chromium 66), on Linux through Proton, which has its own handling of certificates. The endpoint allows requests from any origin. Checked on 2027-01-01 in both games on Linux, by loading the index and a level; not checked on Windows.
 
 ## Acceptance criteria
 
