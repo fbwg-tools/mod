@@ -2,7 +2,7 @@
 
 - **Spec:** [0001](../specs/0001-level-browser.md)
 - **Branch:** `feat/level-browser`
-- **Status:** Approved
+- **Status:** In progress
 
 ## Tree
 
