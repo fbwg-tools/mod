@@ -22,7 +22,13 @@ To uninstall, run `install.bat -Uninstall` or `./install.sh --uninstall`.
 
 ## Use
 
-Click **Custom** on the main menu, then paste level JSON and click **Play**, or click **Open file...** to play a `.json` file.
+Click **Custom** on the main menu to open the list of levels from the [levels site](https://fbwg-tools.github.io/levels/). Search by name or maker, and click a level to play it. When you finish or quit the level, you return to the list.
+
+The list needs an internet connection. A new level can take about 10 minutes to show up.
+
+To play a level that is not in the list, click **Load your own...**. Paste level JSON and click **Play**, or click **Open file...** to play a `.json` file. This also works offline, and leads back to the main menu afterwards.
+
+About custom levels:
 
 - Levels use the format of [FBWG-Editor](https://github.com/twboom/FBWG-Editor), which is also that of the games' own levels.
 - A level needs `Ground`, `Chars` and `Objects` layers, and a spawn and a door for both characters.
