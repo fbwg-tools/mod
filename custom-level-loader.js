@@ -854,9 +854,150 @@
     // The screen of one copy. `open(menu, level, onBack)` shows it, and `onBack` is called when the player goes
     // back to the browser or removed the copy, but not when the level starts.
     function createLevelScreen(catalog) {
-        void catalog; // not used yet
+        const screen = createScreen(
+            'custom-level-copy',
+            `
+      <style>
+        #custom-level-copy h2 { margin-bottom: 4px; overflow-wrap: break-word; }
+        #custom-level-copy .maker { margin: 0; overflow-wrap: break-word; opacity: .75; }
+      </style>
+      <div class="panel">
+        <h2></h2>
+        <p class="maker"></p>
+        <p class="message"></p>
+        <div class="buttons">
+          <button type="button">Back</button>
+          <button type="button">Remove</button>
+          <button type="button">Refresh level</button>
+          <button type="button">Play</button>
+        </div>
+        <div class="buttons" hidden>
+          <button type="button">Keep</button>
+          <button type="button">Remove</button>
+        </div>
+      </div>`,
+            () => (isAsking ? keep() : goBack()),
+        );
+        const { overlay } = screen;
+        const title = overlay.querySelector('h2');
+        const maker = overlay.querySelector('.maker');
+        const message = overlay.querySelector('.message');
+        const [mainButtons, questionButtons] = overlay.querySelectorAll('.buttons');
+        const [backButton, removeButton, refreshButton, playButton] = mainButtons.children;
+        const [keepButton, confirmButton] = questionButtons.children;
 
-        return { open() {} };
+        const steps = { checking: 'Checking for an update...', updating: 'Updating...' };
+        const marks = { outdated: 'Update available', gone: 'No longer online' };
+
+        let menu = null;
+        let level = null;
+        let onBack = null;
+        let isAsking = false; // whether the player has to confirm removing the copy
+        let result = null; // how the last action ended, as `{ text, isError }`
+
+        // What the message line shows, the most important first
+        function currentMessage() {
+            if (isAsking) return { text: `Remove ${title.textContent}?`, isError: false };
+
+            const step = catalog.refreshStep(level);
+            if (step) return { text: steps[step], isError: false };
+
+            return result || { text: marks[catalog.markOf(level)] || '', isError: false };
+        }
+
+        function render() {
+            const { text, isError } = currentMessage();
+
+            message.textContent = text;
+            message.classList.toggle('error', isError);
+            mainButtons.hidden = isAsking;
+            questionButtons.hidden = !isAsking;
+            refreshButton.setAttribute('aria-disabled', String(catalog.refreshStep(level) !== null));
+        }
+
+        function fail(text) {
+            result = { text, isError: true };
+            render();
+        }
+
+        function goBack() {
+            screen.hide();
+            onBack();
+        }
+
+        function keep() {
+            isAsking = false;
+            render();
+            removeButton.focus();
+        }
+
+        function start() {
+            let text;
+            try {
+                text = decode(catalog.read(level));
+            } catch (e) {
+                console.warn('Could not read a copy:', e.message);
+                fail("Couldn't load this level.");
+                return;
+            }
+
+            try {
+                play(menu, text, true);
+                screen.hide();
+            } catch (e) {
+                fail(e.message);
+            }
+        }
+
+        catalog.subscribe((ended) => {
+            if (overlay.hidden) return;
+
+            if (ended && ended.action === 'refresh' && levelKey(ended.level) === levelKey(level)) {
+                result = ended;
+            }
+            render();
+        });
+        backButton.onclick = goBack;
+        playButton.onclick = start;
+        refreshButton.onclick = () => {
+            if (catalog.refreshStep(level)) return;
+
+            result = null;
+            catalog.refresh(level); // can end at once, with a result
+            render();
+        };
+        removeButton.onclick = () => {
+            isAsking = true;
+            render();
+            keepButton.focus();
+        };
+        keepButton.onclick = keep;
+        confirmButton.onclick = () => {
+            if (catalog.remove(level)) {
+                goBack();
+                return;
+            }
+
+            result = { text: "Couldn't remove this level.", isError: true };
+            keep();
+        };
+
+        return {
+            open(currentMenu, currentLevel, currentOnBack) {
+                menu = currentMenu;
+                level = currentLevel;
+                onBack = currentOnBack;
+                isAsking = false;
+                result = null;
+
+                const copy = catalog.copyOf(level) || level;
+                title.textContent = copy.name;
+                maker.textContent = copy.maker;
+                render();
+                screen.show();
+                playButton.focus();
+            },
+        };
     }
 
     // The list of levels. `open(menu)` starts over, and `reopen(menu)` shows it as it was before the level.
