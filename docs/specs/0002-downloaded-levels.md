@@ -282,7 +282,7 @@ By hand, in desktop Chromium with a stand-in index:
 
 Online, with the levels site:
 
-- [ ] A copy of a published level is up to date, and shows **Update available** after the level changes on the site. **Refresh level** gets the new version.
+- [x] A copy of a published level is up to date, and shows **Update available** after the level changes on the site. **Refresh level** gets the new version. Checked in Elements by changing the copy on disk instead of the level on the site, which gives the same difference in hash.
 
 Documentation:
 

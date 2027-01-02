@@ -146,6 +146,9 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
     - In the games: `notch run dev`, and then the user checks the three criteria under "By hand, in both Elements and Fairy Tales". This also settles the assumption about `%APPDATA%` under Proton. It changes the real games, so ask first.
     - Online: the site has the hashes and info files since 2027-01-02. Download a published level through the mod, and see that it is up to date. Then change the copy on disk, which gives the same difference in hash as a change on the site, and see that it shows **Update available** and that **Refresh level** restores the published bytes. Do this in a game, together with the checks above. Seeing a real change on the site needs the user to update a level there, so ask whether they want that.
     - Documentation: compare `ARCHITECTURE.md` with the final code, and update its "Verified against" line.
-- [ ] Done
+- [x] Done
 
 ## Deviations
+
+- Integration added `tests/helpers/downloads.js`, with the helpers that three test files share.
+- The update was checked with a changed copy on disk, not with a level that changed on the site.
