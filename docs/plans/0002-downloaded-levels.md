@@ -2,7 +2,7 @@
 
 - **Spec:** [0002](../specs/0002-downloaded-levels.md)
 - **Branch:** `feat/downloaded-levels`
-- **Status:** Approved
+- **Status:** In progress
 
 ## Tree
 
