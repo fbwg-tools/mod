@@ -198,7 +198,7 @@ A successful **Download** needs no message, as the mark changes to **Downloaded*
 - **A copy that was deleted outside the game** while its level screen is open can't be played, counts as removed by **Remove**, and is downloaded again by **Refresh level**.
 - **Removing a copy also cancels a download of that level**, for the same reason as its refresh: it shouldn't come back.
 - **Assumption:** `%APPDATA%` can be written to in both games, on Windows and through Proton. To be checked by hand.
-- **Assumption:** the levels repository publishes `sha256`, `infoUrl` and the info files as its spec 0003 says. It isn't online on 2027-01-02. The mod can be released earlier, and then shows no marks for updates until it is, while **Refresh level** already works by downloading the level.
+- **The levels repository publishes `sha256`, `infoUrl` and the info files**, as its spec 0003 says. Checked online on 2027-01-02: for both published levels, the hashes in the index and the info file are those of the level file.
 
 This replaces three statements of spec 0001: that levels aren't kept on disk, that there is no offline copy, and that picking a level always requests and starts it.
 
@@ -280,7 +280,7 @@ By hand, in desktop Chromium with a stand-in index:
 
 - [ ] At 1280 × 720 and 1920 × 1080, both tabs with 200 levels scroll, and a name of 64 characters with a maker of 39 doesn't overflow or push out the **Download** button or a mark. The level screen fits such a name too.
 
-Online, once the levels repository publishes the hashes and info files:
+Online, with the levels site:
 
 - [ ] A copy of a published level is up to date, and shows **Update available** after the level changes on the site. **Refresh level** gets the new version.
 

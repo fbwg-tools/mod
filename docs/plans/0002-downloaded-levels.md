@@ -2,7 +2,7 @@
 
 - **Spec:** [0002](../specs/0002-downloaded-levels.md)
 - **Branch:** `feat/downloaded-levels`
-- **Status:** Draft
+- **Status:** Approved
 
 ## Tree
 
@@ -144,7 +144,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
     - In the tests: `notch run test --force` and `notch run lint --force`.
     - In Chromium: serve a page with a stand-in game and an index of 200 levels from the scratchpad, and walk through it with the `browser` skill. At 1280 × 720 and 1920 × 1080, open **Custom**. Scroll **All levels** to the end, and see that the title, tabs, search box and buttons stay in place. Find the level with a name of 64 characters and a maker of 39, once without a copy and once with each mark, and see that nothing overflows or is pushed out. Do the same in **Downloaded** with 200 copies. Open the level screen of that level, also while it asks to remove. Then download, refresh and remove with only the keyboard, and check that the focus is always visible.
     - In the games: `notch run dev`, and then the user checks the three criteria under "By hand, in both Elements and Fairy Tales". This also settles the assumption about `%APPDATA%` under Proton. It changes the real games, so ask first.
-    - Online: request the index with `curl`, and see whether it has `sha256` and `infoUrl`. If so, check a published level. If not, leave the criterion open, and report that it waits for the levels repository.
+    - Online: the site has the hashes and info files since 2027-01-02. Download a published level through the mod, and see that it is up to date. Then change the copy on disk, which gives the same difference in hash as a change on the site, and see that it shows **Update available** and that **Refresh level** restores the published bytes. Do this in a game, together with the checks above. Seeing a real change on the site needs the user to update a level there, so ask whether they want that.
     - Documentation: compare `ARCHITECTURE.md` with the final code, and update its "Verified against" line.
 - [ ] Done
 
