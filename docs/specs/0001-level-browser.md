@@ -9,7 +9,7 @@ Accepted levels are on the [levels site](https://fbwg-tools.github.io/levels/), 
 
 ## Behaviour
 
-The **Custom** button on the main menu opens the **level browser**: a list of all accepted levels, loaded from the site. Picking a level starts it. This works the same in Elements and Fairy Tales.
+The **Custom** button on the main menu opens the **level browser**: a list of all accepted levels, loaded from the site. Picking a level starts it. Replaced by [spec 0002](0002-downloaded-levels.md) for a downloaded level, which opens its own screen. This works the same in Elements and Fairy Tales.
 
 **Finding a level.** Alex clicks **Custom**, types `lava`, and sees _Lava Maze_ by Sam. Alex clicks it, and the level starts.
 
@@ -56,9 +56,9 @@ The mod is a client of the [endpoint of the levels repository](https://github.co
 
 - The index is requested each time **Custom** is clicked, and by **Try again**. The browser's normal HTTP cache applies, so a new level can take about 10 minutes to show up.
 - On returning from a level, the list that was already loaded is shown, without a new request.
-- A level is requested only when it is picked.
+- A level is requested only when it is picked. Replaced by [spec 0002](0002-downloaded-levels.md), where downloading and refreshing request it too.
 - A request fails on a network error, on any status other than 2xx, or after 15 seconds without a complete answer.
-- Only the last request counts. An answer that arrives after the browser was closed, or after another level was picked, does nothing.
+- Only the last request counts. An answer that arrives after the browser was closed, or after another level was picked, does nothing. Replaced by [spec 0002](0002-downloaded-levels.md) for the index, downloads and refreshes, which go on. It still holds for a picked level.
 - Requests to the endpoint are never answered with the loaded custom level, whatever the level is called. A published level can be called `custom-level`, so only the game's own request for `data/custom-level.json` is answered that way. Both games add `?v=dev-no-cache` to it, so the query is ignored.
 
 ### Playing

@@ -201,7 +201,7 @@ A successful **Download** needs no message, as the mark changes to **Downloaded*
 - **Assumption:** `%APPDATA%` can be written to in both games, on Windows and through Proton. To be checked by hand.
 - **The levels repository publishes `sha256`, `infoUrl` and the info files**, as its spec 0003 says. Checked online on 2027-01-02: for both published levels, the hashes in the index and the info file are those of the level file.
 
-This replaces three statements of spec 0001: that levels aren't kept on disk, that there is no offline copy, and that picking a level always requests and starts it.
+This replaces four statements of spec 0001: that levels aren't kept on disk, that there is no offline copy, that picking a level always requests and starts it, and that a level is requested only when it is picked, with an answer that does nothing once the browser is closed or another level is picked. Downloads and refreshes request levels too, and go on after that.
 
 ## Acceptance criteria
 
