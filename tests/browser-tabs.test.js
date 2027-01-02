@@ -308,7 +308,7 @@ test('a change puts back the focus without scrolling to it', () => {
     const { prototype } = game.window.HTMLElement;
     const realFocus = prototype.focus;
     prototype.focus = function (option) {
-        options.push(option && option.preventScroll);
+        options.push(option?.preventScroll);
         return realFocus.call(this, option);
     };
 

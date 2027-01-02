@@ -103,7 +103,9 @@ function setUp({ copies = [], index = [LAVA, ICE] } = {}) {
         game.requests[0].respond(200, JSON.stringify({ levels: index }));
     }
     catalog.subscribe((result) => {
-        if (result) results.push(structuredClone(result));
+        if (result) {
+            results.push(structuredClone(result));
+        }
     });
     const first = game.requests.length;
 
