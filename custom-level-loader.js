@@ -332,14 +332,161 @@
     // - `remove(level)`: deletes the copy, and the folder of its maker if that is empty.
     // - `hash(bytes)`: the SHA-256, as 64 lowercase hexadecimal characters.
     function createStore() {
-        void isAllowedName; // not used yet
-        void levelKey;
+        const node = (name) => {
+            if (typeof window.nodeRequire !== 'function') throw new Error('The game does not offer nodeRequire');
 
-        const fail = () => {
-            throw new Error('Copies are not supported yet');
+            return window.nodeRequire(name);
         };
 
-        return { list: () => [], read: fail, save() {}, remove: fail, hash: fail };
+        // Returns the path of something in the folder with all levels
+        function pathOf(...parts) {
+            const appData = node('process').env.APPDATA;
+            if (!appData) throw new Error('APPDATA is not set');
+
+            return node('path').join(appData, 'fbwg-mod', 'levels', ...parts);
+        }
+
+        function checkName(level) {
+            if (!isAllowedName(level)) {
+                throw new Error(`The name ${level.name} or the maker ${level.maker} is not allowed in a path`);
+            }
+        }
+
+        // Returns what `action` does, or `fallback` if the file or folder that it needs doesn't exist. The other
+        // game can delete files at any moment.
+        function unlessMissing(action, fallback) {
+            try {
+                return action();
+            } catch (e) {
+                if (e.code !== 'ENOENT') throw e;
+
+                return fallback;
+            }
+        }
+
+        const readNames = (...parts) => unlessMissing(() => node('fs').readdirSync(pathOf(...parts)), []);
+
+        // Not following links, as those aren't from the mod
+        const statOf = (...parts) => unlessMissing(() => node('fs').lstatSync(pathOf(...parts)), null);
+
+        // Returns the name and maker of the copies in the folder of a maker
+        function copiesIn(maker) {
+            const folder = statOf(maker);
+            if (!folder || !folder.isDirectory()) return [];
+
+            return readNames(maker)
+                .filter((file) => file.endsWith('.json'))
+                .map((file) => ({ name: file.slice(0, -'.json'.length), maker }))
+                .filter((copy) => {
+                    if (!isAllowedName(copy)) return false;
+
+                    const file = statOf(maker, `${copy.name}.json`);
+                    return file !== null && file.isFile();
+                });
+        }
+
+        // Returns the folders of the maker of the level. Where the file system tells capitals apart, there can be more.
+        const foldersOf = (level) => readNames().filter((folder) => folder.toLowerCase() === level.maker.toLowerCase());
+
+        // Returns the files of the copies of the level, normally one or none
+        function filesOf(level) {
+            const copies = [].concat(...foldersOf(level).map(copiesIn));
+
+            return copies
+                .filter((copy) => levelKey(copy) === levelKey(level))
+                .map(({ name, maker }) => pathOf(maker, `${name}.json`));
+        }
+
+        // Creates the folder of a maker and those it is in, but not APPDATA itself
+        function createFolder(maker) {
+            [pathOf('..'), pathOf(), pathOf(maker)].forEach((folder) => {
+                try {
+                    node('fs').mkdirSync(folder);
+                } catch (e) {
+                    if (e.code !== 'EEXIST') throw e;
+                }
+            });
+        }
+
+        function hash(bytes) {
+            return node('crypto').createHash('sha256').update(bytes).digest('hex');
+        }
+
+        function hashOf({ name, maker }) {
+            try {
+                return hash(node('fs').readFileSync(pathOf(maker, `${name}.json`)));
+            } catch (e) {
+                console.warn(`Could not read the level ${name} by ${maker}:`, e.message);
+                return null;
+            }
+        }
+
+        function list() {
+            const copies = [];
+            readNames().forEach((maker) => {
+                try {
+                    copies.push(...copiesIn(maker));
+                } catch (e) {
+                    console.warn(`Could not read the levels by ${maker}:`, e.message);
+                }
+            });
+
+            return copies.map((copy) => ({ name: copy.name, maker: copy.maker, hash: hashOf(copy) }));
+        }
+
+        function read(level) {
+            checkName(level);
+            const [file] = filesOf(level);
+            if (!file) throw new Error(`There is no copy of ${level.name} by ${level.maker}`);
+
+            return new Uint8Array(node('fs').readFileSync(file));
+        }
+
+        function save(level, bytes) {
+            checkName(level);
+            const fs = node('fs');
+            let [file] = filesOf(level);
+            if (!file) {
+                createFolder(level.maker);
+                file = pathOf(level.maker, `${level.name}.json`);
+            }
+
+            // Renaming replaces the copy at once, so there is never half a copy. The random part keeps writes apart,
+            // also those of the other game.
+            const temporary = `${file}.${node('crypto').randomBytes(8).toString('hex')}.tmp`;
+            try {
+                fs.writeFileSync(temporary, bytes, { flag: 'wx' });
+                fs.renameSync(temporary, file);
+            } catch (e) {
+                try {
+                    unlessMissing(() => fs.unlinkSync(temporary));
+                } catch (unlinkError) {
+                    console.warn('Could not delete an unfinished write:', unlinkError.message);
+                }
+                throw e;
+            }
+        }
+
+        function remove(level) {
+            checkName(level);
+            const fs = node('fs');
+            const folders = foldersOf(level);
+
+            filesOf(level).forEach((file) => unlessMissing(() => fs.unlinkSync(file)));
+
+            folders.forEach((folder) => {
+                try {
+                    fs.rmdirSync(pathOf(folder));
+                } catch (e) {
+                    // The copy is gone, so an empty folder that stays does no harm
+                    if (e.code !== 'ENOTEMPTY') {
+                        console.warn(`Could not delete the folder of ${folder}:`, e.message);
+                    }
+                }
+            });
+        }
+
+        return { list, read, save, remove, hash };
     }
 
     // What is known about all levels, and the actions on copies. Only `read` throws:
