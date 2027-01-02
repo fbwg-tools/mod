@@ -208,67 +208,67 @@ In the tests, with a stand-in for the game and the endpoint, and a real temporar
 
 Saving and playing:
 
-- [ ] Picking a level without a copy starts it, and its file holds the exact bytes of the answer, also with a byte order mark, Windows line endings and characters outside ASCII.
-- [ ] After loading the mod again with the same folder, the level is in **Downloaded**, and **Play** starts it without any request for it, also when the index fails.
-- [ ] Picking a level with a copy opens its level screen in both tabs, without a request. **Play** starts the copy without a request, also if it is outdated.
-- [ ] A copy starts with properties in the format of the running game, in both games, and its file doesn't change.
-- [ ] **Download** saves a level without starting it, and its mark changes to **Downloaded**.
-- [ ] Three downloads started right after each other are all saved, whatever the order of the answers, also if the browser is closed in the meantime.
-- [ ] Picking a second level while the first is loading starts only the second.
-- [ ] A 404, a network error and no answer in 15 seconds each show **Couldn't download** with the name, save nothing, and allow another try.
-- [ ] A level that `parseLevel` rejects shows the reason and isn't saved, for a pick and for **Download**.
-- [ ] If the folder can't be written to, a picked level starts and **Couldn't save** shows when the browser comes back. **Download** shows it at once.
-- [ ] Without `nodeRequire`, a picked level starts, and **Downloaded** shows **Couldn't read the downloaded levels.**
-- [ ] Levels from **Load your own...** are never saved.
+- [x] Picking a level without a copy starts it, and its file holds the exact bytes of the answer, also with a byte order mark, Windows line endings and characters outside ASCII.
+- [x] After loading the mod again with the same folder, the level is in **Downloaded**, and **Play** starts it without any request for it, also when the index fails.
+- [x] Picking a level with a copy opens its level screen in both tabs, without a request. **Play** starts the copy without a request, also if it is outdated.
+- [x] A copy starts with properties in the format of the running game, in both games, and its file doesn't change.
+- [x] **Download** saves a level without starting it, and its mark changes to **Downloaded**.
+- [x] Three downloads started right after each other are all saved, whatever the order of the answers, also if the browser is closed in the meantime.
+- [x] Picking a second level while the first is loading starts only the second.
+- [x] A 404, a network error and no answer in 15 seconds each show **Couldn't download** with the name, save nothing, and allow another try.
+- [x] A level that `parseLevel` rejects shows the reason and isn't saved, for a pick and for **Download**.
+- [x] If the folder can't be written to, a picked level starts and **Couldn't save** shows when the browser comes back. **Download** shows it at once.
+- [x] Without `nodeRequire`, a picked level starts, and **Downloaded** shows **Couldn't read the downloaded levels.**
+- [x] Levels from **Load your own...** are never saved.
 
 Names:
 
-- [ ] Names of 1 and 64 characters are saved, and one of 65 isn't. Makers of 1 and 39 characters are, and one of 40 isn't.
-- [ ] `../x`, `a/b`, `a\b`, `C:x`, `.`, an empty text, `x.` and `CON`, `con` and `LPT1`, each as name and as maker, write nothing anywhere. **Download** shows **Couldn't save**.
-- [ ] Two makers can each have a copy of a level with the same name.
-- [ ] Files that don't fit the pattern, such as an unfinished write, aren't shown and aren't changed.
+- [x] Names of 1 and 64 characters are saved, and one of 65 isn't. Makers of 1 and 39 characters are, and one of 40 isn't.
+- [x] `../x`, `a/b`, `a\b`, `C:x`, `.`, an empty text, `x.` and `CON`, `con` and `LPT1`, each as name and as maker, write nothing anywhere. **Download** shows **Couldn't save**.
+- [x] Two makers can each have a copy of a level with the same name.
+- [x] Files that don't fit the pattern, such as an unfinished write, aren't shown and aren't changed.
 
 Marks:
 
-- [ ] A copy with another hash than the index shows **Update available** in both tabs and on its level screen. One with the same hash doesn't.
-- [ ] An entry without `sha256`, with a number, with 63 characters or with capitals shows no update, and can be played and downloaded.
-- [ ] A copy `Lava Maze` and an entry `lava maze` of the same maker are one level, and refreshing leaves one file.
+- [x] A copy with another hash than the index shows **Update available** in both tabs and on its level screen. One with the same hash doesn't.
+- [x] An entry without `sha256`, with a number, with 63 characters or with capitals shows no update, and can be played and downloaded.
+- [x] A copy `Lava Maze` and an entry `lava maze` of the same maker are one level, and refreshing leaves one file.
 
 Refreshing:
 
-- [ ] **Refresh level** requests the `infoUrl` of that level, resolved against the URL of the index, and no other info file.
-- [ ] With the same hash it says **This level is up to date.**, and doesn't request the level. If the index said otherwise, the mark disappears.
-- [ ] With another hash it requests the level, replaces the file with the new bytes and says **Updated to the newest version.** The mark disappears, and no other copy changes.
-- [ ] If the level has the bytes of the copy after all, it says that the new version isn't available yet, and the mark stays.
-- [ ] A 404 for the info file says **No longer online**, and the copy still plays.
-- [ ] A network error, a 500, no answer in 15 seconds, invalid JSON, and JSON without a usable `sha256` each say **Couldn't refresh**. So does a level that fails to load after the info file. The file stays as it was.
-- [ ] A new version that `parseLevel` rejects shows the reason, and the file stays as it was. If writing fails, it says **Couldn't save the new version.**
-- [ ] An entry without `infoUrl` refreshes by downloading the level: the same bytes say that it is up to date, and other bytes replace the copy.
-- [ ] When the index is still loading, refreshing waits for it, and when it failed, refreshing requests it again. If that fails it says **Couldn't refresh**, and if it has no entry for the level it says **No longer online**.
-- [ ] A refresh that is running can't be started again, goes on after **Back**, and doesn't stop **Play** from starting the copy.
-- [ ] A copy that isn't valid JSON shows the reason on **Play**, can be removed, and is repaired by **Refresh level**.
+- [x] **Refresh level** requests the `infoUrl` of that level, resolved against the URL of the index, and no other info file.
+- [x] With the same hash it says **This level is up to date.**, and doesn't request the level. If the index said otherwise, the mark disappears.
+- [x] With another hash it requests the level, replaces the file with the new bytes and says **Updated to the newest version.** The mark disappears, and no other copy changes.
+- [x] If the level has the bytes of the copy after all, it says that the new version isn't available yet, and the mark stays.
+- [x] A 404 for the info file says **No longer online**, and the copy still plays.
+- [x] A network error, a 500, no answer in 15 seconds, invalid JSON, and JSON without a usable `sha256` each say **Couldn't refresh**. So does a level that fails to load after the info file. The file stays as it was.
+- [x] A new version that `parseLevel` rejects shows the reason, and the file stays as it was. If writing fails, it says **Couldn't save the new version.**
+- [x] An entry without `infoUrl` refreshes by downloading the level: the same bytes say that it is up to date, and other bytes replace the copy.
+- [x] When the index is still loading, refreshing waits for it, and when it failed, refreshing requests it again. If that fails it says **Couldn't refresh**, and if it has no entry for the level it says **No longer online**.
+- [x] A refresh that is running can't be started again, goes on after **Back**, and doesn't stop **Play** from starting the copy.
+- [x] A copy that isn't valid JSON shows the reason on **Play**, can be removed, and is repaired by **Refresh level**.
 
 Downloaded:
 
-- [ ] Copies are listed by name and then by maker, ignoring capitals, also while the index is loading and after it failed, then without marks.
-- [ ] Without copies it shows **You haven't downloaded any levels yet.** With copies but no match it shows **No levels found.**
-- [ ] Searching follows the same rules as in **All levels**, and the text stays when choosing the other tab.
-- [ ] A copy without an entry in the index shows **No longer online** and plays. It doesn't show that while the index is loading or after it failed.
-- [ ] A copy that was added or deleted on disk outside the game is right after choosing the tab again.
+- [x] Copies are listed by name and then by maker, ignoring capitals, also while the index is loading and after it failed, then without marks.
+- [x] Without copies it shows **You haven't downloaded any levels yet.** With copies but no match it shows **No levels found.**
+- [x] Searching follows the same rules as in **All levels**, and the text stays when choosing the other tab.
+- [x] A copy without an entry in the index shows **No longer online** and plays. It doesn't show that while the index is loading or after it failed.
+- [x] A copy that was added or deleted on disk outside the game is right after choosing the tab again.
 
 Removing:
 
-- [ ] **Remove** asks first and deletes nothing. **Keep** and Escape each go back to the level screen.
-- [ ] Confirming deletes the file, and the folder of the maker only if it is empty. The level can be downloaded again from **All levels**. The browser comes back without it in **Downloaded**.
-- [ ] Removing a copy while it is refreshing means it doesn't come back.
-- [ ] If deleting fails, **Couldn't remove this level.** shows, and the copy stays in the list.
+- [x] **Remove** asks first and deletes nothing. **Keep** and Escape each go back to the level screen.
+- [x] Confirming deletes the file, and the folder of the maker only if it is empty. The level can be downloaded again from **All levels**. The browser comes back without it in **Downloaded**.
+- [x] Removing a copy while it is refreshing means it doesn't come back.
+- [x] If deleting fails, **Couldn't remove this level.** shows, and the copy stays in the list.
 
 Browser:
 
-- [ ] **Custom** opens on **All levels** with an empty search. After a level it comes back on the tab, search and scroll position it had, and a level that was just saved is marked.
-- [ ] **Back** and Escape on the level screen return to the same tab, search and scroll position. The level screen opens with the focus on **Play**.
-- [ ] The focus and scroll position stay when a download finishes and when the index arrives.
-- [ ] Everything of spec 0001 that this spec doesn't replace still passes.
+- [x] **Custom** opens on **All levels** with an empty search. After a level it comes back on the tab, search and scroll position it had, and a level that was just saved is marked.
+- [x] **Back** and Escape on the level screen return to the same tab, search and scroll position. The level screen opens with the focus on **Play**.
+- [x] The focus and scroll position stay when a download finishes and when the index arrives.
+- [x] Everything of spec 0001 that this spec doesn't replace still passes.
 
 By hand, in both Elements and Fairy Tales:
 
@@ -278,7 +278,7 @@ By hand, in both Elements and Fairy Tales:
 
 By hand, in desktop Chromium with a stand-in index:
 
-- [ ] At 1280 × 720 and 1920 × 1080, both tabs with 200 levels scroll, and a name of 64 characters with a maker of 39 doesn't overflow or push out the **Download** button or a mark. The level screen fits such a name too.
+- [x] At 1280 × 720 and 1920 × 1080, both tabs with 200 levels scroll, and a name of 64 characters with a maker of 39 doesn't overflow or push out the **Download** button or a mark. The level screen fits such a name too.
 
 Online, with the levels site:
 
@@ -286,4 +286,4 @@ Online, with the levels site:
 
 Documentation:
 
-- [ ] The README explains downloading, refreshing and removing, and says where the folder is on Windows and with Proton. `ARCHITECTURE.md` describes the new flow, and spec 0001 links here from what this replaces.
+- [x] The README explains downloading, refreshing and removing, and says where the folder is on Windows and with Proton. `ARCHITECTURE.md` describes the new flow, and spec 0001 links here from what this replaces.

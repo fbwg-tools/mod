@@ -1,6 +1,6 @@
 # Architecture
 
-Verified against 3ace60d on 2027-01-01, by reading the code, running the tests and linters, using the level browser in desktop Chromium with a stand-in game, and playing levels through it in both games on Linux through Proton. The game versions were last recorded on 2026-12-29: Elements v3.0.13 and Fairy Tales v3.1.13.
+Verified against c14967d on 2027-01-02, by reading the code, running the tests and linters, and using the level browser and the level screen in desktop Chromium with a stand-in game. Playing levels through the browser was last checked in both games on 2027-01-01, at 3ace60d, on Linux through Proton. Downloaded levels are _unverified_ in the games. The game versions were last recorded on 2026-12-29: Elements v3.0.13 and Fairy Tales v3.1.13.
 
 A mod that adds a **Custom** button to the main menu of the Steam versions of *Fireboy & Watergirl: Elements* and *Fairy Tales*, which opens a list of the levels on the [levels site](https://fbwg-tools.github.io/levels/), keeps the ones that are played or downloaded on disk, and also plays a level from pasted JSON or a file. It is one browser script that patches the running game, plus an installer per platform that copies the script into the game and adds a `<script>` tag. The script is shipped as it is, without bundling, and serves both games. Node, notch and the linters are only for development.
 
@@ -31,7 +31,7 @@ To try a change, run the installer again and restart the game: it copies the scr
 - [`install.sh`](install.sh): finds the games through Steam's `libraryfolders.vdf` (native, Flatpak and Snap), then installs or uninstalls.
 - [`install.ps1`](install.ps1): the same for Windows, finding Steam through the registry. [`install.bat`](install.bat) is a double-clickable wrapper around it.
 - [`README.md`](README.md): user documentation, including what a level must contain.
-- [`tests/`](tests/): runs the loader in jsdom, and this platform's installer on a fake game folder. Neither needs the games or the internet. [`tests/helpers/fake-game.js`](tests/helpers/fake-game.js) is the stand-in for the game and the levels site.
+- [`tests/`](tests/): runs the loader in jsdom, and this platform's installer on a fake game folder. Neither needs the games or the internet. [`tests/helpers/fake-game.js`](tests/helpers/fake-game.js) is the stand-in for the game and the levels site, and [`tests/helpers/downloads.js`](tests/helpers/downloads.js) reads the copies on disk and uses the screens.
 - [`scripts/`](scripts/): packing and PowerShell linting, called by the notch targets in [`notch.toml`](notch.toml), which also holds the version.
 - [`.githooks/`](.githooks/): rejects commits that aren't Conventional Commits, as notch leaves those out of the version and the changelog.
 - [`.github/workflows/`](.github/workflows/): CI on Linux and Windows, the release pull request, and the release itself.
@@ -44,7 +44,7 @@ All steps are in [`custom-level-loader.js`](custom-level-loader.js), except wher
 
 1. The `<script>` tag runs the loader right after RequireJS. It wraps `XMLHttpRequest.prototype.open`, adds the key listeners of `captureKeys`, then waits for the game's `init` bundle.
 2. Once `init` has loaded, it wraps `afterAddContent` and `layoutContent` on `Menu.prototype`, to add and position the button. The first menu shown also triggers `patchFade` and `patchTranslations`, which need a live `game`.
-3. The button calls `openBrowser`. The browser has the catalog read the copies and request the index at `INDEX_URL`, `parseIndex` keeps its usable entries, and `searchLevels` filters them on every change of the search box.
+3. The button calls `openBrowser`. The browser has the catalog request the index at `INDEX_URL` and read the copies. `parseIndex` keeps the usable entries of the index, and `searchLevels` filters those, or the copies in **Downloaded**, on every change of the search box.
 4. Picking a level without a copy requests its `url`, resolved against `INDEX_URL`, passes the answer to `play`, and then saves the received bytes as a copy. Picking one with a copy opens the level screen, where **Play** passes the copy from disk to `play`, without a request. **Load your own...** calls `openDialog` instead, where submitting passes the pasted JSON or the file to `play`. Errors thrown by `play` appear in the screen that called it.
 5. `play` calls `parseLevel`, which validates the level, drops incomplete hints and converts object properties to the format this game reads. Only then does it replace `loaded`, which holds `{ url, fromBrowser }`: a blob URL of the result, and whether the level came from the browser, which includes the level screen.
 6. `play` calls the game's own `menu.skipToLevel` with the fake filename `custom-level.json`. The patched `state.fade` sees that name and sets `playing` to `loaded`.
