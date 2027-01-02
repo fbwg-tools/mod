@@ -20,23 +20,30 @@
         return realOpen.call(this, method, url, ...(rest.length ? rest : [true]));
     };
 
-    // Returns a function that cancels the request, after which neither callback is called
+    // Calls `onDone` with the bytes of the answer as a Uint8Array, or `onFail` with the status, which is 0 on a
+    // network error or timeout. Returns a function that cancels the request, after which neither is called.
     function request(url, onDone, onFail) {
         const xhr = new XMLHttpRequest();
         xhr.open('GET', url);
+        xhr.responseType = 'arraybuffer';
         xhr.timeout = REQUEST_TIMEOUT;
         xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 300) {
-                onDone(xhr.responseText);
+                onDone(new Uint8Array(xhr.response));
             } else {
-                onFail();
+                onFail(xhr.status);
             }
         };
-        xhr.onerror = () => onFail();
-        xhr.ontimeout = () => onFail();
+        xhr.onerror = () => onFail(0);
+        xhr.ontimeout = () => onFail(0);
         xhr.send();
 
         return () => xhr.abort();
+    }
+
+    // Returns the text of UTF-8 bytes, without a byte order mark
+    function decode(bytes) {
+        return new TextDecoder().decode(bytes);
     }
 
     // Tiled used to save properties as an object and now saves a list.
@@ -168,6 +175,7 @@
       .custom-level-screen button { padding: 10px 18px; background: #8a7040; color: #fff; border: 0;
         border-radius: 4px; font: inherit; cursor: pointer; }
       .custom-level-screen button:hover { background: #a5884f; }
+      .custom-level-screen button[aria-disabled="true"] { background: #5a4a2c; color: #cbbf9f; cursor: default; }
       .custom-level-screen button:focus, .custom-level-screen textarea:focus, .custom-level-screen input:focus {
         outline: 2px solid #ffe08a; outline-offset: -2px; }
       .custom-level-screen .buttons { display: flex; }
@@ -259,14 +267,39 @@
         );
     }
 
-    // Returns the usable levels of the index, and throws if it isn't an index
+    // Returns the usable levels of the index, and throws if it isn't an index. Each has a `name`, `maker` and
+    // `url`, and a `sha256` and `infoUrl` that are undefined if the index has no usable one.
     function parseIndex(text) {
         const index = JSON.parse(text);
         if (!index || !Array.isArray(index.levels)) throw new Error('This is not an index: levels is missing');
 
-        return index.levels.filter(
-            (level) => level && ['name', 'maker', 'url'].every((field) => typeof level[field] === 'string'),
+        return index.levels
+            .filter((level) => level && ['name', 'maker', 'url'].every((field) => typeof level[field] === 'string'))
+            .map(({ name, maker, url, sha256, infoUrl }) => ({
+                name,
+                maker,
+                url,
+                sha256: typeof sha256 === 'string' && /^[0-9a-f]{64}$/.test(sha256) ? sha256 : undefined,
+                infoUrl: typeof infoUrl === 'string' ? infoUrl : undefined,
+            }));
+    }
+
+    // Whether the name and maker of a level can be a file and a folder. They come from the site, so nothing
+    // else may become part of a path.
+    function isAllowedName({ name, maker }) {
+        const isReserved = (text) => /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(text); // by Windows
+
+        return (
+            /^[A-Za-z0-9]([A-Za-z0-9 _-]{0,62}[A-Za-z0-9])?$/.test(name) &&
+            /^[A-Za-z0-9_-]{1,39}$/.test(maker) &&
+            !isReserved(name) &&
+            !isReserved(maker)
         );
+    }
+
+    // Returns a text that is equal for two levels if their maker and name are, ignoring capitals
+    function levelKey({ name, maker }) {
+        return JSON.stringify([maker.toLowerCase(), name.toLowerCase()]);
     }
 
     // Every word has to be in the name or in the maker
@@ -282,12 +315,119 @@
 
     function openBrowser(menu) {
         if (!browser) {
-            browser = createBrowser();
+            const catalog = createCatalog(createStore());
+            const levelScreen = createLevelScreen(catalog);
+            browser = createBrowser(catalog, (currentMenu, level, onBack) =>
+                levelScreen.open(currentMenu, level, onBack),
+            );
         }
         browser.open(menu);
     }
 
-    function createBrowser() {
+    // The copies on disk. A copy is `{ name, maker, hash }`, where `hash` is null if its file can't be read.
+    // Every `level` is a copy or an entry of the index. All members are synchronous, and throw on failure:
+    // - `list()`: all copies, in any order. Empty if the folder doesn't exist.
+    // - `read(level)`: the bytes of the copy.
+    // - `save(level, bytes)`: writes the copy as a whole, over the file of an existing copy if there is one.
+    // - `remove(level)`: deletes the copy, and the folder of its maker if that is empty.
+    // - `hash(bytes)`: the SHA-256, as 64 lowercase hexadecimal characters.
+    function createStore() {
+        void isAllowedName; // not used yet
+        void levelKey;
+
+        const fail = () => {
+            throw new Error('Copies are not supported yet');
+        };
+
+        return { list: () => [], read: fail, save() {}, remove: fail, hash: fail };
+    }
+
+    // What is known about all levels, and the actions on copies. Only `read` throws:
+    // - `loadIndex()`: requests the index, and cancels a request for it that is running.
+    // - `levels()`, `hasFailed()`: the usable entries of the index, or null if it isn't loaded, and whether
+    //   loading it failed.
+    // - `readCopies()`: reads the folder again.
+    // - `copies()`: by name and then by maker, ignoring capitals, or null if the folder can't be read.
+    // - `copyOf(level)`: its copy, or null.
+    // - `markOf(level)`: 'outdated', 'gone', or null if the copy is up to date or unknown, or there is none.
+    // - `read(level)`: the bytes of its copy.
+    // - `save(level, bytes)`: saves a copy, and returns whether that worked.
+    // - `download(level)`, `isDownloading(level)`: does nothing if one is running for this level.
+    // - `refresh(level)`, `refreshStep(level)`: the same. The step is 'checking', 'updating' or null.
+    // - `remove(level)`: cancels what is running for the level, deletes the copy, and returns whether that worked.
+    // - `subscribe(listener)`: calls `listener(result)` after every change. `result` is undefined, or how a
+    //   download or refresh ended: `{ action: 'download' | 'refresh', level, text, isError }`, with the message
+    //   in `text`. A download that succeeds has no result.
+    function createCatalog(store) {
+        const listeners = [];
+        let levels = null; // the usable levels of the index, once it is loaded
+        let failed = false; // whether loading the index failed
+        let cancelIndex = () => {};
+
+        function notify(result) {
+            listeners.forEach((listener) => listener(result));
+        }
+
+        function loadIndex() {
+            const finish = (result) => {
+                levels = result;
+                failed = result === null;
+                notify();
+            };
+
+            cancelIndex();
+            levels = null;
+            failed = false;
+            cancelIndex = request(
+                INDEX_URL,
+                (bytes) => {
+                    let result = null;
+                    try {
+                        result = parseIndex(decode(bytes));
+                    } catch (e) {
+                        console.warn('Could not use the index of levels:', e.message);
+                    }
+                    finish(result);
+                },
+                () => finish(null),
+            );
+            notify();
+        }
+
+        return {
+            loadIndex,
+            levels: () => levels,
+            hasFailed: () => failed,
+            readCopies() {},
+            copies: () => [],
+            copyOf: () => null,
+            markOf: () => null,
+            read: (level) => store.read(level),
+            save: () => true,
+            download() {},
+            isDownloading: () => false,
+            refresh() {},
+            refreshStep: () => null,
+            remove: () => true,
+            subscribe(listener) {
+                listeners.push(listener);
+            },
+        };
+    }
+
+    // The screen of one copy. `open(menu, level, onBack)` shows it, and `onBack` is called when the player goes
+    // back to the browser or removed the copy, but not when the level starts.
+    function createLevelScreen(catalog) {
+        void catalog; // not used yet
+
+        return { open() {} };
+    }
+
+    // The list of levels. `open(menu)` starts over, and `reopen(menu)` shows it as it was before the level.
+    // Picking a level with a copy hides it and calls `openLevel(menu, level, onBack)`.
+    function createBrowser(catalog, openLevel) {
+        void openLevel; // not used yet
+
         const screen = createScreen(
             'custom-level-browser',
             `
@@ -319,7 +459,7 @@
           <button type="button">Close</button>
         </div>
       </div>`,
-            close,
+            hide,
         );
         const find = (selector) => screen.overlay.querySelector(selector);
         const input = find('input');
@@ -330,10 +470,7 @@
         const [loadOwn, closeButton] = screen.overlay.querySelectorAll('.buttons button');
 
         let menu = null;
-        let levels = null; // the usable levels of the index, once it is loaded
-        let failed = false; // whether loading the index failed
         let scrollTop = 0; // of the list when the browser was hidden, as hidden elements lose it
-        let cancelIndex = () => {};
         let cancelLevel = () => {};
 
         function setMessage(text, isError) {
@@ -355,11 +492,6 @@
             screen.hide();
         }
 
-        function close() {
-            cancelIndex();
-            hide();
-        }
-
         function createLevelButton(level) {
             const button = document.createElement('button');
             button.type = 'button';
@@ -375,7 +507,8 @@
         }
 
         function noticeText(matches) {
-            if (failed) return "Couldn't load the levels. Check your internet connection.";
+            const levels = catalog.levels();
+            if (catalog.hasFailed()) return "Couldn't load the levels. Check your internet connection.";
             if (!levels) return 'Loading levels...';
             if (levels.length === 0) return 'There are no levels yet.';
             if (matches.length === 0) return 'No levels found.';
@@ -384,7 +517,7 @@
         }
 
         function render() {
-            const matches = searchLevels(levels || [], input.value);
+            const matches = searchLevels(catalog.levels() || [], input.value);
             const text = noticeText(matches);
 
             list.textContent = '';
@@ -393,40 +526,14 @@
             list.scrollTop = 0; // has no effect on a hidden element
             notice.hidden = text === '';
             notice.querySelector('p').textContent = text;
-            retry.hidden = !failed;
-        }
-
-        function loadIndex() {
-            const finish = (result) => {
-                levels = result;
-                failed = result === null;
-                render();
-            };
-
-            cancelIndex();
-            levels = null;
-            failed = false;
-            render();
-            cancelIndex = request(
-                INDEX_URL,
-                (text) => {
-                    let result = null;
-                    try {
-                        result = parseIndex(text);
-                    } catch (e) {
-                        console.warn('Could not use the index of levels:', e.message);
-                    }
-                    finish(result);
-                },
-                () => finish(null),
-            );
+            retry.hidden = !catalog.hasFailed();
         }
 
         function pick(level) {
             const fail = () => setMessage(`Couldn't load ${level.name}.`, true);
-            const start = (text) => {
+            const start = (bytes) => {
                 try {
-                    play(menu, text, true);
+                    play(menu, decode(bytes), true);
                     hide();
                 } catch (e) {
                     setMessage(e.message, true);
@@ -443,23 +550,24 @@
             }
         }
 
+        catalog.subscribe(render);
         input.oninput = render;
         retry.onclick = () => {
-            loadIndex();
+            catalog.loadIndex();
             input.focus();
         };
         loadOwn.onclick = () => {
             hide();
             openDialog(menu, show);
         };
-        closeButton.onclick = close;
+        closeButton.onclick = hide;
 
         return {
             open(currentMenu) {
                 menu = currentMenu;
                 input.value = '';
                 scrollTop = 0;
-                loadIndex();
+                catalog.loadIndex();
                 show();
             },
             // Shows the browser as it was before the level
