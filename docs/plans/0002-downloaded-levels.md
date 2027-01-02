@@ -76,7 +76,7 @@ In the helpers:
 - `createFakeCatalog(state)` in `fake-catalog.js` has the members above, answers from a plain object that the test can change, records the actions, and has `notify(result)`. It is scaffolding for C and D, and integration deletes it.
 
 - **Verify:** `notch run test --force` and `notch run lint --force` pass, with no test changed. Each stub is reachable through `internals`.
-- [ ] Done
+- [x] Done
 
 ## Tasks
 
