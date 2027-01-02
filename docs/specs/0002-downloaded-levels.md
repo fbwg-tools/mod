@@ -272,9 +272,9 @@ Browser:
 
 By hand, in both Elements and Fairy Tales:
 
-- [ ] A level played online can be played after restarting the game with the internet off.
-- [ ] Downloading, refreshing and removing work with only the mouse and with only the keyboard, and the game doesn't react.
-- [ ] Copies survive uninstalling and reinstalling the mod.
+- [x] A level played online can be played after restarting the game with the internet off.
+- [x] Downloading, refreshing and removing work with only the mouse and with only the keyboard, and the game doesn't react.
+- [x] Copies survive uninstalling and reinstalling the mod.
 
 By hand, in desktop Chromium with a stand-in index:
 
