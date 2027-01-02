@@ -1,6 +1,6 @@
 # 0002. Downloaded levels
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2027-01-02
 
 ## Problem
