@@ -4,6 +4,7 @@
 
 A published [level](#level) that is saved on the player's disk. The player sees it as a downloaded level, in the tab **Downloaded**.
 
+- **In code:** `createStore` and `createCatalog` in [`custom-level-loader.js`](custom-level-loader.js)
 - **Avoid:** cached level, installed level, loaded level (that is the one the game is about to play)
 - **See also:** [Outdated](#outdated)
 
@@ -32,6 +33,8 @@ The screen behind the **Custom** button, where players find, play and manage pub
 ## Level screen
 
 The screen of one [copy](#copy), where the player plays, refreshes or removes it.
+
+- **In code:** `createLevelScreen` in [`custom-level-loader.js`](custom-level-loader.js)
 
 ## Maker
 
