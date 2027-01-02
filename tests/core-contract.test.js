@@ -1,9 +1,8 @@
-// Checks the functions of the loader that its store, catalog and screens share, and the stand-ins that test those.
+// Checks the functions of the loader that its store, catalog and screens share, and the stand-in for the game.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { createFakeCatalog } from './helpers/fake-catalog.js';
 import { INDEX_URL, startGame } from './helpers/fake-game.js';
 
 const SHA256 = '0123456789abcdef'.repeat(4);
@@ -291,7 +290,7 @@ test('a game gives its current menu, and the page has nothing of the loader', ()
     assert.deepEqual(added, []);
 });
 
-test('the parts of the loader and the fake catalog have the members of the contract', () => {
+test('the parts of the loader have the members of the contract', () => {
     const { internals } = startGame();
     const store = internals.createStore();
     const catalog = internals.createCatalog(store);
@@ -318,74 +317,6 @@ test('the parts of the loader and the fake catalog have the members of the contr
         'save',
         'subscribe',
     ]);
-    assert.deepEqual(
-        functionsOf(createFakeCatalog()).filter((key) => key !== 'notify'),
-        functionsOf(catalog),
-    );
     assert.deepEqual(functionsOf(internals.createLevelScreen(catalog)), ['open']);
     assert.deepEqual(functionsOf(internals.createBrowser(catalog, () => {})), ['open', 'reopen']);
-});
-
-test('the fake catalog answers from its state, which the test can change', () => {
-    const bytes = Uint8Array.from([1]);
-    const state = { copies: [{ name: 'Lava Maze', maker: 'Sam', hash: SHA256, mark: 'outdated', bytes }] };
-    const catalog = createFakeCatalog(state);
-    const lava = { ...LAVA, name: 'lava maze' };
-
-    assert.equal(catalog.levels(), null);
-    assert.equal(catalog.hasFailed(), false);
-    assert.deepEqual(catalog.copies(), [{ name: 'Lava Maze', maker: 'Sam', hash: SHA256 }]);
-    assert.deepEqual(catalog.copyOf(lava), { name: 'Lava Maze', maker: 'Sam', hash: SHA256 });
-    assert.equal(catalog.markOf(lava), 'outdated');
-    assert.equal(catalog.refreshStep(lava), null);
-    assert.equal(catalog.read(lava), bytes);
-    assert.equal(catalog.copyOf(ICE), null);
-    assert.equal(catalog.markOf(ICE), null);
-    assert.equal(catalog.isDownloading(ICE), false);
-    assert.throws(() => catalog.read(ICE), Error);
-
-    state.levels = [ICE];
-    state.hasFailed = true;
-    state.downloading = [ICE];
-    state.copies[0].refreshStep = 'checking';
-    assert.deepEqual(catalog.levels(), [ICE]);
-    assert.equal(catalog.hasFailed(), true);
-    assert.equal(catalog.isDownloading(ICE), true);
-    assert.equal(catalog.refreshStep(lava), 'checking');
-
-    state.copies = null;
-    assert.equal(catalog.copies(), null);
-    assert.equal(catalog.copyOf(lava), null);
-});
-
-test('the fake catalog records the actions, and passes on results', () => {
-    const state = {};
-    const catalog = createFakeCatalog(state);
-    const results = [];
-    catalog.subscribe((result) => results.push(result));
-
-    catalog.loadIndex();
-    catalog.readCopies();
-    catalog.download(ICE);
-    catalog.refresh(LAVA);
-    assert.equal(catalog.save(ICE, 'bytes'), true);
-    assert.equal(catalog.remove(LAVA), true);
-    assert.deepEqual(catalog.actions, [
-        { action: 'loadIndex' },
-        { action: 'readCopies' },
-        { action: 'download', level: ICE },
-        { action: 'refresh', level: LAVA },
-        { action: 'save', level: ICE, bytes: 'bytes' },
-        { action: 'remove', level: LAVA },
-    ]);
-
-    state.canSave = false;
-    state.canRemove = false;
-    assert.equal(catalog.save(ICE, 'bytes'), false);
-    assert.equal(catalog.remove(LAVA), false);
-
-    const result = { action: 'refresh', level: LAVA, text: 'text', isError: false };
-    catalog.notify(result);
-    catalog.notify();
-    assert.deepEqual(results, [result, undefined]);
 });
