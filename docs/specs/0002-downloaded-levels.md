@@ -190,6 +190,13 @@ A successful **Download** needs no message, as the mark changes to **Downloaded*
 - **Saving failures don't stop a level from starting.** Playing matters more, and worked without saving before.
 - **Uninstalling the mod keeps the copies**, so that reinstalling after a game update loses nothing. The installers don't change. The README says where the folder is.
 - **Files through Node**, which both games offer the page as `window.nodeRequire`. If a game update removes it, playing from **All levels** still works, and saving and **Downloaded** show their errors.
+- **A result shows if its screen is showing when it arrives**, also if the player left and came back in the meantime. The level screen of a copy that is still refreshing opens with the progress of that refresh. A result that arrives while the screen asks to remove the level shows after **Keep**.
+- **Waiting buttons keep the focus.** **Downloading...** and **Refresh level** ignore clicks while they run, but stay focused, so keyboard players don't lose their place. When **Download** disappears, its level gets the focus. **Keep** and Escape put it back on **Remove**.
+- **Choosing a tab leaves a running pick and the message alone**, as the player is still in the same screen. The line holds one message, and a new one replaces it.
+- **Closing the browser doesn't cancel the index any more**, as a refresh may be waiting for it. Opening the browser still requests it again, and a waiting refresh continues with the newest one.
+- **One broken file doesn't hide the others.** A copy that can't be read is listed without a mark for updates, and **Refresh level** replaces it. The folder of a maker that can't be read is skipped. Only when the folder with all levels can't be read does **Downloaded** show its error.
+- **A copy that was deleted outside the game** while its level screen is open can't be played, counts as removed by **Remove**, and is downloaded again by **Refresh level**.
+- **Removing a copy also cancels a download of that level**, for the same reason as its refresh: it shouldn't come back.
 - **Assumption:** `%APPDATA%` can be written to in both games, on Windows and through Proton. To be checked by hand.
 - **Assumption:** the levels repository publishes `sha256`, `infoUrl` and the info files as its spec 0003 says. It isn't online on 2027-01-02. The mod can be released earlier, and then shows no marks for updates until it is, while **Refresh level** already works by downloading the level.
 
