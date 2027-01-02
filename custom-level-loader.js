@@ -1003,8 +1003,6 @@
     // The list of levels. `open(menu)` starts over, and `reopen(menu)` shows it as it was before the level.
     // Picking a level with a copy hides it and calls `openLevel(menu, level, onBack)`.
     function createBrowser(catalog, openLevel) {
-        void openLevel; // not used yet
-
         const screen = createScreen(
             'custom-level-browser',
             `
@@ -1012,14 +1010,24 @@
         #custom-level-browser .panel { display: flex; flex-direction: column; height: 80%; }
         #custom-level-browser .panel > * { flex: none; }
         #custom-level-browser input { font: inherit; }
+        #custom-level-browser .tabs { display: flex; margin-bottom: 12px; }
+        #custom-level-browser .tabs button { flex: 1; background: #1d1811; color: inherit; }
+        #custom-level-browser .tabs button:first-child { margin-right: 8px; }
+        #custom-level-browser .tabs button:hover { background: #5a4a2c; }
+        #custom-level-browser .tabs button[aria-pressed="true"] { background: #8a7040; color: #fff; }
         #custom-level-browser .panel > .levels, #custom-level-browser .panel > .notice { flex: 1 1 0; min-height: 0;
           margin-top: 12px; }
         #custom-level-browser .levels { overflow-y: auto; }
-        #custom-level-browser .levels button { display: block; width: 100%; margin: 0 0 6px; padding: 8px 12px;
-          background: #1d1811; color: inherit; text-align: left; }
-        #custom-level-browser .levels button:hover { background: #5a4a2c; }
-        #custom-level-browser .levels span { display: block; overflow-wrap: break-word; }
+        #custom-level-browser .level { display: flex; margin-bottom: 6px; }
+        #custom-level-browser .pick { flex: 1; min-width: 0; padding: 8px 12px; background: #1d1811; color: inherit;
+          text-align: left; }
+        #custom-level-browser .pick:hover { background: #5a4a2c; }
+        #custom-level-browser .content { display: flex; align-items: center; }
+        #custom-level-browser .title { flex: 1; min-width: 0; }
+        #custom-level-browser .name, #custom-level-browser .maker { display: block; overflow-wrap: break-word; }
         #custom-level-browser .maker { margin-top: 2px; font-size: 13px; opacity: .75; }
+        #custom-level-browser .mark { flex: none; margin-left: 12px; font-size: 13px; color: #ffe08a; }
+        #custom-level-browser .download { flex: none; width: 150px; margin-left: 6px; }
         #custom-level-browser .notice { display: flex; flex-direction: column; align-items: center;
           justify-content: center; text-align: center; }
         #custom-level-browser .notice p { margin: 0 0 12px; }
@@ -1027,6 +1035,10 @@
       </style>
       <div class="panel">
         <h2>Custom levels</h2>
+        <div class="tabs">
+          <button type="button">All levels</button>
+          <button type="button">Downloaded</button>
+        </div>
         <input type="text" placeholder="Search by name or maker" spellcheck="false">
         <div class="levels"></div>
         <div class="notice"><p></p><button type="button">Try again</button></div>
@@ -1044,9 +1056,12 @@
         const notice = find('.notice');
         const message = find('.message');
         const retry = find('.notice button');
+        const [allTab, downloadedTab] = screen.overlay.querySelectorAll('.tabs button');
         const [loadOwn, closeButton] = screen.overlay.querySelectorAll('.buttons button');
 
         let menu = null;
+        let currentTab = allTab;
+        let rows = []; // of the levels in the list, in order
         let scrollTop = 0; // of the list when the browser was hidden, as hidden elements lose it
         let cancelLevel = () => {};
 
@@ -1055,7 +1070,10 @@
             message.classList.toggle('error', isError);
         }
 
+        // Shows the browser as it was when it was hidden, with the changes since then
         function show() {
+            catalog.readCopies();
+            render();
             screen.show();
             list.scrollTop = scrollTop;
             input.focus();
@@ -1069,51 +1087,150 @@
             screen.hide();
         }
 
-        function createLevelButton(level) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.onclick = () => pick(level);
-            for (const field of ['name', 'maker']) {
-                const span = document.createElement('span');
-                span.className = field;
-                span.textContent = level[field];
-                button.appendChild(span);
-            }
+        function createRow(level) {
+            const create = (tag, className, parent) => {
+                const element = document.createElement(tag);
+                element.className = className;
+                parent.appendChild(element);
 
-            return button;
+                return element;
+            };
+            const element = create('div', 'level', list);
+            const button = create('button', 'pick', element);
+            const content = create('span', 'content', button); // as not every browser can lay out a button itself
+            const title = create('span', 'title', content);
+            create('span', 'name', title).textContent = level.name;
+            create('span', 'maker', title).textContent = level.maker;
+            const mark = create('span', 'mark', content);
+            const downloadButton = document.createElement('button'); // only in the row if there is no copy
+            downloadButton.className = 'download';
+
+            const row = { level, element, button, mark, downloadButton };
+            button.type = 'button';
+            button.onclick = () => pick(row.level);
+            downloadButton.type = 'button';
+            downloadButton.onclick = () => download(row.level);
+
+            return row;
         }
 
-        function noticeText(matches) {
-            const levels = catalog.levels();
-            if (catalog.hasFailed()) return "Couldn't load the levels. Check your internet connection.";
-            if (!levels) return 'Loading levels...';
-            if (levels.length === 0) return 'There are no levels yet.';
+        function markText(level) {
+            const mark = catalog.markOf(level);
+            if (mark === 'outdated') return 'Update available';
+            if (currentTab === allTab) return catalog.copyOf(level) ? 'Downloaded' : '';
+
+            return mark === 'gone' ? 'No longer online' : '';
+        }
+
+        function updateRow(row, level) {
+            const { element, mark, downloadButton } = row;
+            const isDownloading = catalog.isDownloading(level);
+
+            row.level = level; // its address can be another one in a new index
+            mark.textContent = markText(level);
+            downloadButton.textContent = isDownloading ? 'Downloading...' : 'Download';
+            downloadButton.setAttribute('aria-disabled', isDownloading);
+            if (catalog.copyOf(level)) {
+                downloadButton.remove();
+            } else if (!downloadButton.parentNode) {
+                element.appendChild(downloadButton);
+            }
+        }
+
+        function noticeText(levels, matches) {
+            if (currentTab === downloadedTab) {
+                if (!levels) return "Couldn't read the downloaded levels.";
+                if (levels.length === 0) return "You haven't downloaded any levels yet.";
+            } else {
+                if (catalog.hasFailed()) return "Couldn't load the levels. Check your internet connection.";
+                if (!levels) return 'Loading levels...';
+                if (levels.length === 0) return 'There are no levels yet.';
+            }
             if (matches.length === 0) return 'No levels found.';
 
             return '';
         }
 
+        // Shows the current state, and keeps the scroll position and the focus
         function render() {
-            const matches = searchLevels(catalog.levels() || [], input.value);
-            const text = noticeText(matches);
+            const levels = currentTab === allTab ? catalog.levels() : catalog.copies();
+            const matches = searchLevels(levels || [], input.value);
+            const text = noticeText(levels, matches);
+            const position = list.scrollTop;
+            const focused = document.activeElement;
+            const focusedRow = rows.find(({ element }) => element.contains(focused));
 
-            list.textContent = '';
-            matches.forEach((level) => list.appendChild(createLevelButton(level)));
+            // Keep the rows if only their state changed, as replacing a button during a click on it loses the click
+            const isSame = (a, b) => a.name === b.name && a.maker === b.maker;
+            if (matches.length !== rows.length || !matches.every((level, i) => isSame(level, rows[i].level))) {
+                list.textContent = '';
+                rows = matches.map(createRow);
+            }
+            rows.forEach((row, i) => updateRow(row, matches[i]));
+
+            [allTab, downloadedTab].forEach((tab) => tab.setAttribute('aria-pressed', tab === currentTab));
             list.hidden = text !== '';
-            list.scrollTop = 0; // has no effect on a hidden element
             notice.hidden = text === '';
             notice.querySelector('p').textContent = text;
-            retry.hidden = !catalog.hasFailed();
+            retry.hidden = currentTab !== allTab || !catalog.hasFailed();
+
+            if (focusedRow) {
+                restoreFocus(focusedRow, focused);
+            } else if (focused === retry && retry.hidden) {
+                input.focus();
+            }
+            list.scrollTop = position; // has no effect on a hidden element
+        }
+
+        // Puts the focus back on the button that had it, or else on the button of its level or the search box
+        function restoreFocus({ level, downloadButton }, focused) {
+            const row = rows.find((other) => levelKey(other.level) === levelKey(level));
+            let target = input;
+            if (row) {
+                target = focused === downloadButton && row.downloadButton.parentNode ? row.downloadButton : row.button;
+            }
+
+            if (document.activeElement !== target) {
+                target.focus({ preventScroll: true });
+            }
+        }
+
+        function chooseTab(tab) {
+            currentTab = tab;
+            catalog.readCopies();
+            render();
+            list.scrollTop = 0;
+            input.focus();
+        }
+
+        function download(level) {
+            if (catalog.isDownloading(level)) return;
+
+            if (message.classList.contains('error')) {
+                setMessage('', false);
+            }
+            catalog.download(level);
         }
 
         function pick(level) {
+            if (catalog.copyOf(level)) {
+                hide();
+                openLevel(menu, level, show);
+                return;
+            }
+
             const fail = () => setMessage(`Couldn't load ${level.name}.`, true);
             const start = (bytes) => {
                 try {
                     play(menu, decode(bytes), true);
-                    hide();
                 } catch (e) {
                     setMessage(e.message, true);
+                    return;
+                }
+
+                hide();
+                if (!catalog.save(level, bytes)) {
+                    setMessage(`Couldn't save ${level.name}.`, true); // for when the browser comes back
                 }
             };
 
@@ -1127,8 +1244,20 @@
             }
         }
 
-        catalog.subscribe(render);
-        input.oninput = render;
+        catalog.subscribe((result) => {
+            if (screen.overlay.hidden) return; // `show` catches up
+
+            render();
+            if (result && result.action === 'download') {
+                setMessage(result.text, result.isError);
+            }
+        });
+        input.oninput = () => {
+            render();
+            list.scrollTop = 0;
+        };
+        allTab.onclick = () => chooseTab(allTab);
+        downloadedTab.onclick = () => chooseTab(downloadedTab);
         retry.onclick = () => {
             catalog.loadIndex();
             input.focus();
@@ -1142,12 +1271,13 @@
         return {
             open(currentMenu) {
                 menu = currentMenu;
+                currentTab = allTab;
                 input.value = '';
                 scrollTop = 0;
+                setMessage('', false);
                 catalog.loadIndex();
                 show();
             },
-            // Shows the browser as it was before the level
             reopen(currentMenu) {
                 menu = currentMenu;
                 show();
