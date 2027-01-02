@@ -31,6 +31,7 @@ export const publish = (level, bytes) => ({ ...level, sha256: hashOf(bytes) });
 /** The text of an info file for these bytes. */
 export const infoOf = (bytes) => JSON.stringify({ sha256: hashOf(bytes) });
 
+/** The text of an index with these entries. */
 export const indexOf = (...levels) => JSON.stringify({ levels });
 
 const folderOf = ({ appData }) => path.join(appData, 'fbwg-mod', 'levels');
@@ -101,8 +102,10 @@ export const respond = (game, status, body) => game.requests.at(-1).respond(stat
 export const requested = (game) =>
     game.requests.slice(1).map(({ url }) => url.replace('https://fbwg-tools.github.io/levels/', ''));
 
+/** Whether neither the element nor anything around it has `hidden`. Styles and scrolling don't count. */
 export const isVisible = (element) => !element.closest('[hidden]');
 
+/** The element with the focus, or the body if nothing has it. */
 export const focused = (game) => game.window.document.activeElement;
 
 const messageIn = (screen) => screen.querySelector('.message').textContent;
@@ -111,16 +114,21 @@ const isErrorIn = (screen) => screen.querySelector('.message').classList.contain
 
 // The browser
 
+/** The scrolling element around the rows of the current tab. */
 export const list = (game) => game.browser.querySelector('.levels');
 
+/** The search box of the browser, which both tabs share. */
 export const searchBox = (game) => game.browser.querySelector('input');
 
+/** The visible rows of the list, each with the buttons of one level. */
 export const rows = (game) => [...game.browser.querySelectorAll('.levels .level')].filter(isVisible);
 
 const rowOf = (game, { name }) => rows(game).find((row) => row.querySelector('.name').textContent === name);
 
+/** The button that picks a level. Finds the visible row by name only, and throws if there is none. */
 export const levelButton = (game, level) => rowOf(game, level).querySelector('.pick');
 
+/** The button **Download** or **Downloading...** of a visible level, or null if it has a copy. */
 export const downloadButton = (game, level) => rowOf(game, level).querySelector('.download');
 
 /** The levels in the list, as `name by maker: mark`, and then the text of the button next to it. */
@@ -139,37 +147,50 @@ export const notice = (game) =>
         .map((element) => element.textContent)
         .join('|');
 
+/** The text in the message line of the browser, empty if there is none. */
 export const message = (game) => messageIn(game.browser);
 
+/** Whether the message line of the browser is styled as an error. */
 export const isError = (game) => isErrorIn(game.browser);
 
+/** The texts of all tabs marked as current, which should be exactly one. */
 export const currentTabs = (game) =>
     [...game.browser.querySelectorAll('.tabs button[aria-pressed="true"]')].map((button) => button.textContent);
 
+/** Focuses and clicks the tab with this text. */
 export const choose = (game, tab) => game.click(game.browser.querySelector('.tabs'), tab);
 
+/** Focuses a button and clicks it, as a real click does both. */
 export function click(button) {
     button.focus();
     button.click();
 }
 
+/** Focuses and clicks a visible level, which starts it or opens its level screen. */
 export const pick = (game, level) => click(levelButton(game, level));
 
+/** Focuses and clicks the **Download** button of a visible level, without answering the request. */
 export const download = (game, level) => click(downloadButton(game, level));
 
 // The level screen
 
+/** The overlay of the level screen, also while it is hidden. */
 export const levelScreen = (game) => game.window.document.getElementById('custom-level-copy');
 
+/** The name of the level that the level screen shows. */
 export const levelTitle = (game) => levelScreen(game).querySelector('h2').textContent;
 
+/** The text in the message line of the level screen: a question, step, result or mark. */
 export const levelMessage = (game) => messageIn(levelScreen(game));
 
+/** Whether the message line of the level screen is styled as an error. */
 export const isLevelError = (game) => isErrorIn(levelScreen(game));
 
+/** The texts of the visible buttons of the level screen, in order. */
 export const levelButtons = (game) =>
     [...levelScreen(game).querySelectorAll('button')].filter(isVisible).map((button) => button.textContent);
 
+/** Focuses and clicks the visible button of the level screen with this text. */
 export const clickLevel = (game, text) => game.click(levelScreen(game), text);
 
 /** Starts a game with these copies, and opens the level screen of the first one. */
