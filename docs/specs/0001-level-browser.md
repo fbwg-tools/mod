@@ -9,7 +9,7 @@ Accepted levels are on the [levels site](https://fbwg-tools.github.io/levels/), 
 
 ## Behaviour
 
-The **Custom** button on the main menu opens the **level browser**: a list of all accepted levels, loaded from the site. Picking a level starts it. This works the same in Elements and Fairy Tales.
+The **Custom** button on the main menu opens the **level browser**: a list of all accepted levels, loaded from the site. Picking a level starts it. Replaced by [spec 0002](0002-downloaded-levels.md) for a downloaded level, which opens its own screen. This works the same in Elements and Fairy Tales.
 
 **Finding a level.** Alex clicks **Custom**, types `lava`, and sees _Lava Maze_ by Sam. Alex clicks it, and the level starts.
 
@@ -25,7 +25,7 @@ The **Custom** button on the main menu opens the **level browser**: a list of al
 - Filtering on one maker by clicking their name. Searching for the name does nearly the same.
 - Showing which game a level was made for. The index doesn't say.
 - Submitting levels from the game.
-- Playing levels from the browser offline, or keeping them on disk.
+- Playing levels from the browser offline, or keeping them on disk. Replaced by [spec 0002](0002-downloaded-levels.md), which saves them.
 - A setting for the address of the endpoint.
 - Controlling the browser with a gamepad.
 
@@ -56,9 +56,9 @@ The mod is a client of the [endpoint of the levels repository](https://github.co
 
 - The index is requested each time **Custom** is clicked, and by **Try again**. The browser's normal HTTP cache applies, so a new level can take about 10 minutes to show up.
 - On returning from a level, the list that was already loaded is shown, without a new request.
-- A level is requested only when it is picked.
+- A level is requested only when it is picked. Replaced by [spec 0002](0002-downloaded-levels.md), where downloading and refreshing request it too.
 - A request fails on a network error, on any status other than 2xx, or after 15 seconds without a complete answer.
-- Only the last request counts. An answer that arrives after the browser was closed, or after another level was picked, does nothing.
+- Only the last request counts. An answer that arrives after the browser was closed, or after another level was picked, does nothing. Replaced by [spec 0002](0002-downloaded-levels.md) for the index, downloads and refreshes, which go on. It still holds for a picked level.
 - Requests to the endpoint are never answered with the loaded custom level, whatever the level is called. A published level can be called `custom-level`, so only the game's own request for `data/custom-level.json` is answered that way. Both games add `?v=dev-no-cache` to it, so the query is ignored.
 
 ### Playing
@@ -107,7 +107,7 @@ The current dialog, with its title, text area, **Open file...** and **Play** unc
 
 - **Custom** opens the browser with an empty search, at the top of the list.
 - Typing filters the list on every change, and scrolls it back to the top.
-- Picking a level loads it, closes the browser and starts the level.
+- Picking a level loads it, closes the browser and starts the level. Replaced by [spec 0002](0002-downloaded-levels.md) for a downloaded level, which opens its own screen.
 - Finishing or quitting a level from the browser shows the main menu with the browser open, with the same search and scroll position.
 - **Load your own...** replaces the browser with the dialog. **Back** or Escape returns to the browser as it was.
 - **Close** or Escape closes the browser, and cancels a level that is still loading.
@@ -119,9 +119,9 @@ The current dialog, with its title, text area, **Open file...** and **Play** unc
 - **The player returns to the browser** after a level from it, because picking the next level is the likely next step. Pasted levels still return to the menu.
 - **The mod filters the index itself**, as the endpoint is only static files.
 - **GitHub Pages is the address for now.** It is likely to change, hence the single constant. Players update the mod by hand, so the old address has to stay online for as long as old versions are in use.
-- **No offline copy.** A failed request gives a clear message, and levels from a file keep working without internet.
+- **No offline copy.** A failed request gives a clear message, and levels from a file keep working without internet. Replaced by [spec 0002](0002-downloaded-levels.md), where downloaded levels work offline.
 - **The mod checks levels again**, although the endpoint only has valid ones. The check also converts properties to the format of the running game, and protects against rules that differ between the repositories.
-- **Everything stays in `custom-level-loader.js`**, so a normal install doesn't change. For development, `make dev` runs `install.sh --devtools`, which also changes the game's `main.js` so that Ctrl+Shift+I opens the DevTools. Elements has them turned off. `--uninstall` undoes it.
+- **Everything stays in `custom-level-loader.js`**, so a normal install doesn't change. For development, `notch run dev` runs `install.sh --devtools`, which also changes the game's `main.js` so that Ctrl+Shift+I opens the DevTools. Elements has them turned off. `--uninstall` undoes it.
 - **Retrying a level from the browser just restarts it.** Both games go straight from the level to the same level, and the browser comes back only after finishing or quitting.
 - **The index keeps loading behind Load your own.** Only a level that is loading is cancelled there, so **Back** shows the list, or the failed state, that arrived in the meantime.
 - **Messages don't outlive what they are about.** Cancelling a level clears its **Loading...** message, and the line for messages is empty when the browser opens or comes back after a level.

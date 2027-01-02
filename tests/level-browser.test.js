@@ -31,8 +31,9 @@ function openFilled(levels = [LAVA, ICE], options = undefined) {
     return game;
 }
 
+/** The visible buttons of the levels, without those to download them. */
 const levelButtons = (game) =>
-    [...game.browser.querySelectorAll('.levels button')].filter((button) => !button.closest('[hidden]'));
+    [...game.browser.querySelectorAll('.level button:not(.download)')].filter((button) => !button.closest('[hidden]'));
 
 /** The levels in the list, as `name by maker`. */
 const shown = (game) =>
@@ -61,6 +62,12 @@ function pick(game, name) {
 function playLava(game) {
     pick(game, 'Lava Maze');
     game.requests.at(-1).respond(200, levelText('lava'));
+}
+
+/** Picks Ice Cave in a filled browser, and starts it. Picking Lava Maze again would open its level screen. */
+function playIce(game) {
+    pick(game, 'Ice Cave');
+    game.requests.at(-1).respond(200, levelText('ice'));
 }
 
 function playPasted(game, text = levelText('pasted')) {
@@ -414,7 +421,8 @@ test('after a level from the browser, it opens on the main menu as it was', () =
     assert.equal(game.window.document.activeElement, searchBox(game));
     assert.equal(game.requests.length, 2, 'only the first index and the level');
 
-    playLava(game);
+    game.search('');
+    playIce(game);
     assert.equal(game.started.length, 2, 'another level can be played');
 });
 
@@ -460,7 +468,8 @@ test('a rejected level does not change where the last one returns to', () => {
     assert.equal(game.started.length, 1);
 
     game.click(game.dialog, 'Back');
-    playLava(game);
+    playIce(game);
+    assert.equal(game.started.length, 2);
     game.leaveLevel();
 
     assert.equal(isOpen(game.browser), true);

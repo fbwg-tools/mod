@@ -8,7 +8,7 @@ Follow CODING_STANDARDS.md for all code.
 
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): how to write JavaScript and Bash here.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the map of the code, its conventions and its hazards.
-- `GLOSSARY.md`: the domain language, once there is one.
+- [GLOSSARY.md](GLOSSARY.md): the domain language.
 - [docs/specs/](docs/specs/README.md): what each feature does and why.
 - [docs/adr/](docs/adr/README.md): architecture decisions.
 - `docs/reviews/`: working reports of reviews, ignored by git.
