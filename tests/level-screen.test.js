@@ -209,6 +209,44 @@ test('during a refresh only Refresh level ignores clicks, and it keeps the focus
     assert.equal(requested(game).length, 3);
 });
 
+test('the error of Play shows during a refresh, until the next step or the result', () => {
+    const { game, catalog } = openLava({ bytes: new TextEncoder().encode('{'), index: [publish(LAVA, NEW)] });
+    const assertPlayFails = () => {
+        clickLevel(game, 'Play');
+        assert.match(levelMessage(game), /^Not valid JSON/);
+        assert.equal(isLevelError(game), true);
+        assert.equal(isRefreshDisabled(game), true);
+    };
+    clickLevel(game, 'Refresh level');
+
+    assertPlayFails();
+    catalog.readCopies();
+    assert.match(levelMessage(game), /^Not valid JSON/, 'another change keeps the error');
+
+    respond(game, 200, infoOf(NEW));
+    assert.equal(levelMessage(game), 'Updating...');
+    assert.equal(isLevelError(game), false);
+
+    assertPlayFails();
+    respond(game, 200, NEW);
+    assert.equal(levelMessage(game), 'Updated to the newest version.');
+    assert.equal(isLevelError(game), false);
+});
+
+test('a copy that cannot be read shows its error during a refresh, until the result', () => {
+    const { game } = openLava();
+    clickLevel(game, 'Refresh level');
+    deleteCopy(game, LAVA);
+
+    clickLevel(game, 'Play');
+    assert.equal(levelMessage(game), "Couldn't load this level.");
+    assert.equal(isLevelError(game), true);
+
+    respond(game, 404, 'text');
+    assert.equal(levelMessage(game), 'No longer online');
+    assert.equal(isLevelError(game), false);
+});
+
 test('another change keeps the result of a refresh', () => {
     const { game, catalog } = openLava({ index: [publish(LAVA, NEW)] });
     clickLevel(game, 'Refresh level');

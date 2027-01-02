@@ -140,7 +140,7 @@ It replaces the browser, like **Load your own...** does. From top to bottom: the
 | State            | What it shows                                                                                                                                |
 |------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
 | Opened           | The message line says **Update available** or **No longer online** if that is so, and is empty otherwise                                     |
-| Refreshing       | **Checking for an update...**, and then **Updating...** while the level downloads. **Refresh level** can't be clicked, the other buttons can |
+| Refreshing       | **Checking for an update...**, and then **Updating...** while the level downloads. **Refresh level** can't be clicked, the other buttons can. If **Play** fails, its error shows until the next step or the result |
 | Asking to remove | **Remove Lava Maze?** with only the buttons **Keep** and **Remove**                                                                          |
 
 Results of an action, in the same line:
@@ -191,6 +191,7 @@ A successful **Download** needs no message, as the mark changes to **Downloaded*
 - **Uninstalling the mod keeps the copies**, so that reinstalling after a game update loses nothing. The installers don't change. The README says where the folder is.
 - **Files through Node**, which both games offer the page as `window.nodeRequire`. If a game update removes it, playing from **All levels** still works, and saving and **Downloaded** show their errors.
 - **A result shows if its screen is showing when it arrives**, also if the player left and came back in the meantime. The level screen of a copy that is still refreshing opens with the progress of that refresh. A result that arrives while the screen asks to remove the level shows after **Keep**.
+- **The error of a failed Play shows over the progress of a refresh**, until the next step or the result of that refresh replaces it. Otherwise **Play** would seem to do nothing.
 - **Waiting buttons keep the focus.** **Downloading...** and **Refresh level** ignore clicks while they run, but stay focused, so keyboard players don't lose their place. When **Download** disappears, its level gets the focus. **Keep** and Escape put it back on **Remove**.
 - **Choosing a tab leaves a running pick and the message alone**, as the player is still in the same screen. The line holds one message, and a new one replaces it.
 - **Closing the browser doesn't cancel the index any more**, as a refresh may be waiting for it. Opening the browser still requests it again, and a waiting refresh continues with the newest one.

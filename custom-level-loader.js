@@ -893,14 +893,15 @@
         let level = null;
         let onBack = null;
         let isAsking = false; // whether the player has to confirm removing the copy
-        let result = null; // how the last action ended, as `{ text, isError }`
+        let result = null; // how the last action ended, as `{ text, isError }`, and for Play the `step` of a refresh that was running
 
         // What the message line shows, the most important first
         function currentMessage() {
             if (isAsking) return { text: `Remove ${title.textContent}?`, isError: false };
 
+            // The error of Play shows over the step that was running, until the next one
             const step = catalog.refreshStep(level);
-            if (step) return { text: steps[step], isError: false };
+            if (step && !(result && result.step === step)) return { text: steps[step], isError: false };
 
             return result || { text: marks[catalog.markOf(level)] || '', isError: false };
         }
@@ -915,8 +916,8 @@
             refreshButton.setAttribute('aria-disabled', String(catalog.refreshStep(level) !== null));
         }
 
-        function fail(text) {
-            result = { text, isError: true };
+        function failPlay(text) {
+            result = { text, isError: true, step: catalog.refreshStep(level) };
             render();
         }
 
@@ -937,7 +938,7 @@
                 text = decode(catalog.read(level));
             } catch (e) {
                 console.warn('Could not read a copy:', e.message);
-                fail("Couldn't load this level.");
+                failPlay("Couldn't load this level.");
                 return;
             }
 
@@ -945,7 +946,7 @@
                 play(menu, text, true);
                 screen.hide();
             } catch (e) {
-                fail(e.message);
+                failPlay(e.message);
             }
         }
 
