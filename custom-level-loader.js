@@ -508,23 +508,68 @@
     function createCatalog(store) {
         const listeners = [];
         let levels = null; // the usable levels of the index, once it is loaded
+        let entries = new Map(); // the same levels by key
         let failed = false; // whether loading the index failed
+        let loading = false; // whether the index is being requested
         let cancelIndex = () => {};
+        let copies = new Map(); // by key, or null if the folder can't be read
+        const published = new Map(); // from key to the hash in an info file, or null if the site has none for it
+        const downloads = new Map(); // from key to `{ cancel }`, for what is running
+        const refreshes = new Map(); // from key to `{ level, step, isWaiting, cancel }`, for what is running
+
+        // A name that isn't allowed can't have a copy, so it never gets the key of one. That takes a check, as
+        // some letters outside ASCII become one of `a` to `z` in lower case.
+        function keyOf(level) {
+            return isAllowedName(level) ? levelKey(level) : JSON.stringify([level.maker, level.name]);
+        }
 
         function notify(result) {
             listeners.forEach((listener) => listener(result));
+        }
+
+        // Like `request`, for an address from the index. One that can't be resolved fails at once.
+        function requestFile(address, onDone, onFail) {
+            let url;
+            try {
+                url = new URL(address, INDEX_URL).href;
+            } catch (e) {
+                console.warn('Could not request a file of a level:', e.message);
+                onFail(0);
+                return () => {};
+            }
+
+            return request(url, onDone, onFail);
         }
 
         function loadIndex() {
             const finish = (result) => {
                 levels = result;
                 failed = result === null;
+                loading = false;
+                if (result) {
+                    published.clear();
+                    result.forEach((level) => {
+                        if (!entries.has(keyOf(level))) {
+                            entries.set(keyOf(level), level);
+                        }
+                    });
+                }
                 notify();
+
+                refreshes.forEach((refreshing) => {
+                    // A listener may have requested the index again
+                    if (refreshing.isWaiting && !loading) {
+                        check(refreshing);
+                    }
+                });
             };
 
             cancelIndex();
             levels = null;
+            entries = new Map();
             failed = false;
+            loading = true;
+            published.clear();
             cancelIndex = request(
                 INDEX_URL,
                 (bytes) => {
@@ -541,21 +586,265 @@
             notify();
         }
 
+        function readFolder() {
+            try {
+                copies = new Map(store.list().map((copy) => [keyOf(copy), copy]));
+            } catch (e) {
+                console.warn('Could not read the downloaded levels:', e.message);
+                copies = null;
+            }
+        }
+
+        function copyOf(level) {
+            return (copies && copies.get(keyOf(level))) || null;
+        }
+
+        // Returns the hash of the bytes that `getBytes` returns, or null if that fails
+        function hashOf(getBytes) {
+            try {
+                return store.hash(getBytes());
+            } catch (e) {
+                console.warn('Could not get the hash of a level:', e.message);
+                return null;
+            }
+        }
+
+        // Returns the hash of the file as it is now, or null if it can't be read
+        function readHash(level) {
+            const hash = hashOf(() => store.read(level));
+            const copy = copyOf(level);
+            if (copy) {
+                copy.hash = hash;
+            }
+
+            return hash;
+        }
+
+        // Saves a copy without calling the listeners, and returns whether that worked
+        function write(level, bytes) {
+            try {
+                store.save(level, bytes);
+            } catch (e) {
+                console.warn('Could not save a level:', e.message);
+                return false;
+            }
+
+            if (copies) {
+                // Other files are left alone, as reading the whole folder could make a running level stutter
+                const { name, maker } = copyOf(level) || level;
+                copies.set(keyOf(level), { name, maker, hash: hashOf(() => bytes) });
+            } else {
+                readFolder();
+            }
+            return true;
+        }
+
+        function markOf(level) {
+            const key = keyOf(level);
+            const copy = copyOf(level);
+            if (!copy || (!levels && !published.has(key))) return null;
+
+            const entry = entries.get(key);
+            if (published.has(key) ? published.get(key) === null : !entry) return 'gone';
+
+            const hash = published.get(key) || entry.sha256;
+            return hash && copy.hash && hash !== copy.hash ? 'outdated' : null;
+        }
+
+        // Returns why a level can't be played, or an empty text if it can
+        function problemOf(bytes) {
+            try {
+                parseLevel(decode(bytes), false); // the result isn't used, so its format doesn't matter
+                return '';
+            } catch (e) {
+                return e.message;
+            }
+        }
+
+        function download(level) {
+            const key = keyOf(level);
+            if (downloads.has(key)) return;
+
+            const end = (text) => {
+                downloads.delete(key);
+                notify(text ? { action: 'download', level, text, isError: true } : undefined);
+            };
+            const fail = () => end(`Couldn't download ${level.name}.`);
+            const { url } = level.url === undefined ? entries.get(key) || level : level; // a copy has no address
+            if (url === undefined) {
+                fail();
+                return;
+            }
+
+            const downloading = { cancel() {} };
+            downloads.set(key, downloading);
+            downloading.cancel = requestFile(
+                url,
+                (bytes) => end(problemOf(bytes) || (write(level, bytes) ? '' : `Couldn't save ${level.name}.`)),
+                fail,
+            );
+            notify();
+        }
+
+        function refresh(level) {
+            const key = keyOf(level);
+            if (refreshes.has(key)) return;
+
+            const refreshing = { level, step: 'checking', isWaiting: !levels, cancel() {} };
+            refreshes.set(key, refreshing);
+            if (levels) {
+                check(refreshing);
+            } else if (loading) {
+                notify();
+            } else {
+                loadIndex();
+            }
+        }
+
+        function endRefresh({ level }, text, isError) {
+            refreshes.delete(keyOf(level));
+            notify({ action: 'refresh', level, text, isError });
+        }
+
+        function failRefresh(refreshing) {
+            endRefresh(refreshing, "Couldn't refresh this level. Check your internet connection.", true);
+        }
+
+        // Compares the copy with the published hash, once the index is loaded or failed
+        function check(refreshing) {
+            const { level } = refreshing;
+            const key = keyOf(level);
+            const entry = entries.get(key);
+            refreshing.isWaiting = false;
+            if (!levels) {
+                failRefresh(refreshing);
+                return;
+            }
+            if (!entry) {
+                endRefresh(refreshing, 'No longer online', false);
+                return;
+            }
+            if (entry.infoUrl === undefined) {
+                update(refreshing, entry);
+                return;
+            }
+
+            refreshing.cancel = requestFile(
+                entry.infoUrl,
+                (bytes) => {
+                    let hash;
+                    try {
+                        hash = JSON.parse(decode(bytes)).sha256;
+                    } catch (e) {
+                        console.warn('Could not use an info file:', e.message);
+                    }
+                    if (typeof hash !== 'string' || !/^[0-9a-f]{64}$/.test(hash)) {
+                        failRefresh(refreshing);
+                        return;
+                    }
+
+                    published.set(key, hash);
+                    if (hash === readHash(level)) {
+                        endRefresh(refreshing, 'This level is up to date.', false);
+                    } else {
+                        update(refreshing, entry);
+                    }
+                },
+                (status) => {
+                    if (status === 404) {
+                        published.set(key, null);
+                        endRefresh(refreshing, 'No longer online', false);
+                    } else {
+                        failRefresh(refreshing);
+                    }
+                },
+            );
+            notify();
+        }
+
+        // Requests the level, and replaces the copy if it is different
+        function update(refreshing, entry) {
+            const { level } = refreshing;
+            const finish = (bytes) => {
+                const hash = readHash(level);
+                if (hash !== null && hash === hashOf(() => bytes)) {
+                    const text =
+                        entry.infoUrl === undefined
+                            ? 'This level is up to date.'
+                            : "The new version isn't available yet. Try again in a few minutes.";
+                    endRefresh(refreshing, text, false);
+                    return;
+                }
+
+                const problem = problemOf(bytes) || (write(level, bytes) ? '' : "Couldn't save the new version.");
+                endRefresh(refreshing, problem || 'Updated to the newest version.', problem !== '');
+            };
+
+            refreshing.step = 'updating';
+            refreshing.cancel = requestFile(entry.url, finish, () => failRefresh(refreshing));
+            notify();
+        }
+
+        function remove(level) {
+            const key = keyOf(level);
+            [downloads, refreshes].forEach((running) => {
+                if (running.has(key)) {
+                    running.get(key).cancel();
+                    running.delete(key);
+                }
+            });
+
+            let removed = true;
+            try {
+                store.remove(level);
+                if (copies) {
+                    copies.delete(key);
+                }
+            } catch (e) {
+                console.warn('Could not remove a level:', e.message);
+                removed = false;
+            }
+            notify();
+
+            return removed;
+        }
+
         return {
             loadIndex,
             levels: () => levels,
             hasFailed: () => failed,
-            readCopies() {},
-            copies: () => [],
-            copyOf: () => null,
-            markOf: () => null,
+            readCopies() {
+                readFolder();
+                notify();
+            },
+            copies() {
+                if (!copies) return null;
+
+                const compare = (a, b) => (a < b ? -1 : Number(a > b));
+                return Array.from(copies.values()).sort(
+                    (a, b) =>
+                        compare(a.name.toLowerCase(), b.name.toLowerCase()) ||
+                        compare(a.maker.toLowerCase(), b.maker.toLowerCase()),
+                );
+            },
+            copyOf,
+            markOf,
             read: (level) => store.read(level),
-            save: () => true,
-            download() {},
-            isDownloading: () => false,
-            refresh() {},
-            refreshStep: () => null,
-            remove: () => true,
+            save(level, bytes) {
+                const saved = write(level, bytes);
+                notify();
+
+                return saved;
+            },
+            download,
+            isDownloading: (level) => downloads.has(keyOf(level)),
+            refresh,
+            refreshStep(level) {
+                const refreshing = refreshes.get(keyOf(level));
+
+                return refreshing ? refreshing.step : null;
+            },
+            remove,
             subscribe(listener) {
                 listeners.push(listener);
             },
