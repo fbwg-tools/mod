@@ -8,7 +8,7 @@ Follow CODING_STANDARDS.md for all code.
 
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): how to write JavaScript and Bash here.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the map of the code, its conventions and its hazards.
-- `GLOSSARY.md`: the domain language, once there is one.
+- [GLOSSARY.md](GLOSSARY.md): the domain language.
 - [docs/specs/](docs/specs/README.md): what each feature does and why.
 - [docs/adr/](docs/adr/README.md): architecture decisions.
 - `docs/reviews/`: working reports of reviews, ignored by git.
@@ -21,14 +21,15 @@ Follow CODING_STANDARDS.md for all code.
 
 ## Commands
 
-| Command          | Does                                                          |
-|------------------|---------------------------------------------------------------|
-| `make dev-setup` | installs the dependencies and linters                         |
-| `make dev`       | installs the working copy into the real Steam games (Linux)   |
-| `make build`     | packs the last commit into `dist/fbwg-mod.zip`                |
-| `make test`      | runs every test                                               |
-| `make lint`      | runs the linters and checks formatting                        |
-| `make format`    | formats the JavaScript and shell scripts                      |
-| `make clean`     | removes build output and caches                               |
+| Command               | Does                                                        |
+|-----------------------|-------------------------------------------------------------|
+| `notch run dev-setup` | installs the dependencies, the linters and the git hooks    |
+| `notch run dev`       | installs the working copy into the real Steam games (Linux) |
+| `notch run build`     | packs the last commit into `dist/fbwg-mod.zip`              |
+| `notch run test`      | runs every test                                             |
+| `notch run lint`      | runs the linters and checks formatting                      |
+| `notch run format`    | formats the JavaScript and shell scripts                    |
+| `notch run clean`     | removes build output                                        |
+| `notch run package`   | builds what a release ships, for CI                         |
 
-`make release` is for CI only.
+The targets are in `notch.toml`, and [notch](https://github.com/mosskernel/notch-cli#installing-a-release) runs them. When the `notch` command is missing, ask the user to install it from there. Don't install it yourself or work around it.

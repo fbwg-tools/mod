@@ -1,82 +1,61 @@
 name: Release
 
-# Runs when the release pull request from release/next merges into master:
-# tags the version, creates the GitHub release, ships the artifacts, and merges
-# master back into develop.
+# Runs when the release pull request from release/next merges into master: tags
+# the new version with a draft GitHub release, builds and uploads the zip, then
+# publishes the draft and merges master back into develop. While a job fails, the
+# release stays a draft: rerun the failed jobs to finish it.
 
 on:
   pull_request:
     types: [closed]
     branches: [master]
 
+# Everything that writes uses RELEASE_TOKEN.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
-env:
-  NX_NO_CLOUD: true
-
 jobs:
-  tag:
-    if: github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'release/next'
+  release:
+    if: github.event.pull_request.merged && github.event.pull_request.head.ref == 'release/next'
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      projects: ${{ steps.release.outputs.projects }}
     steps:
-      - uses: actions/checkout@v7
+      - id: release
+        uses: mosskernel/notch-action/release@v1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
-          fetch-depth: 0
           token: ${{ secrets.RELEASE_TOKEN }}
-      - id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Tag and create the GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          TAG: v${{ steps.version.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "$TAG"
-          git push origin "$TAG"
-
-          awk '/^##? /{n++} n==1' CHANGELOG.md > "$RUNNER_TEMP/changelog.md"
-          gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/changelog.md" --verify-tag
+          draft: true
 
   artifacts:
-    needs: tag
+    needs: release
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ fromJSON(needs.release.outputs.projects)[0].tag }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: v${{ needs.tag.outputs.version }}
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Build and upload the zip
+      - uses: mosskernel/notch-action/install@v1
+      - name: Build the zip
+        run: notch run package
+      - name: Upload the zip
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: make release
+        run: gh release upload "$TAG" dist/* --clobber
 
-  back-merge:
-    needs: tag
+  publish:
+    needs: [release, artifacts]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: mosskernel/notch-action/publish@v1
         with:
-          ref: develop
-          fetch-depth: 0
           token: ${{ secrets.RELEASE_TOKEN }}
-      - name: Merge master into develop
-        env:
-          VERSION: ${{ needs.tag.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-ff origin/master -m "chore(release): merge v$VERSION back into develop"
-          git push origin develop
+          projects: ${{ needs.release.outputs.projects }}
