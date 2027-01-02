@@ -88,7 +88,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
 - **Owns:** the body of `createStore` in `custom-level-loader.js`, `tests/store.test.js`
 - **Brief:** Build the store of the core contract by **Files** and **Matching** in the spec. Call `nodeRequire` inside the members, not when the store is created, as it can be missing. Get the folder from `nodeRequire('process').env.APPDATA`, and throw if that is empty. Check with `isAllowedName` before anything becomes part of a path, in `read`, `save` and `remove` alike. `list` only takes regular files `<name>.json`, in folders, that pass it. A maker folder that can't be read is skipped with a `console.warn`. `save` finds an existing copy by `levelKey` first, also on a file system that tells capitals apart. It then writes a temporary file in the same folder, whose name doesn't fit the pattern and is unique to this process and write, and renames it over the copy. If that fails, it deletes its own temporary file and throws. `remove` counts a file that is already gone as deleted, and leaves a maker folder with anything in it. Test through `internals.createStore()` on a real temporary folder: the exact bytes (byte order mark, Windows line endings, outside ASCII), every name under **Names** in the acceptance criteria, foreign files and unfinished writes left alone, a failed rename that keeps the old copy, and a missing `nodeRequire`.
 - **Verify:** `node --test tests/store.test.js && npx eslint . && npx prettier --check "**/*.js"`
-- [ ] Done
+- [x] Done
 
 ### B. The catalog knows the state of each level, and downloads, refreshes and removes
 
@@ -102,7 +102,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
 
   Test through `internals.createCatalog(store)`, with a small in-memory store in the test file that can be made to fail. Cover the criteria under **Marks** and **Refreshing**, and the ones about downloads.
 - **Verify:** `node --test tests/catalog.test.js && npx eslint . && npx prettier --check "**/*.js"`
-- [ ] Done
+- [x] Done
 
 ### C. The level screen plays, refreshes and removes one copy
 
@@ -110,7 +110,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
 - **Owns:** the body of `createLevelScreen` in `custom-level-loader.js`, `tests/level-screen.test.js`
 - **Brief:** Build the screen by **Level screen** and **Flows** in the spec, on `createScreen`, with the id `custom-level-copy`, an `h2`, `.maker`, `.message` and `.buttons`. The name comes from `catalog.copyOf(level)`. The message line shows, in this order: the question while asking to remove, the running step, the last result, and else the mark. So a result that arrives during the question shows after **Keep**. Opening the screen forgets the last result, but shows a refresh that is still running. **Play** passes `decode(catalog.read(level))` to `play` with `fromBrowser` set, and hides the screen. If reading fails it says **Couldn't load this level.** **Back**, Escape and a successful removal hide the screen and call `onBack`. Escape while asking does what **Keep** does. Use `aria-disabled` and ignore clicks for **Refresh level** while it runs, so that it keeps the focus. Focus as in the spec and its Decisions. The screen only reacts to results of `refresh` for its own level, compared with `levelKey`, and only while it is showing. A name of 64 characters without spaces and a maker of 39 have to wrap. Names are only set with `textContent`. Test through `internals.createLevelScreen(createFakeCatalog(...))`, every state and message of the spec, and with HTML in a name.
 - **Verify:** `node --test tests/level-screen.test.js && npx eslint . && npx prettier --check "**/*.js"`
-- [ ] Done
+- [x] Done
 
 ### D. The browser has two tabs, marks and downloads
 
@@ -125,7 +125,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
 
   In `level-browser.test.js`, adapt the helpers to the new rows, and the tests that play one level twice, as the second pick of a level now opens its level screen. Those have to pass with and without tasks A to C. Don't weaken any other test. Test the rest in `browser-tabs.test.js`, through `internals.createBrowser(createFakeCatalog(...), openLevel)`. Call `reopen` yourself there, as the game only knows the browser it made.
 - **Verify:** `node --test tests/level-browser.test.js tests/browser-tabs.test.js tests/custom-level-loader.test.js && npx eslint . && npx prettier --check "**/*.js"`
-- [ ] Done
+- [x] Done
 
 ### E. The documentation describes downloaded levels
 
@@ -133,7 +133,7 @@ Every task that changes the loader has to work in Electron 3, with Chromium 66 a
 - **Owns:** `README.md`, `ARCHITECTURE.md`, `docs/specs/0001-level-browser.md`, `GLOSSARY.md`
 - **Brief:** In the README, explain downloading, playing offline, refreshing and removing for players, and correct "The list needs an internet connection" and "No other game files are changed" where they no longer say enough. Say that uninstalling keeps the copies, and where the folder is: `%APPDATA%\fbwg-mod\levels`, and with Proton `steamapps/compatdata/<app id>/pfx/drive_c/users/steamuser/AppData/Roaming/fbwg-mod/levels`, separate for each game. Look up both app ids in the `appmanifest_*.acf` files on this machine, read-only. In `ARCHITECTURE.md`, describe the store, the catalog and the level screen in the layout, the new flow, the conventions (only the store touches the disk, bytes are saved as received) and the hazards (Node 10.2 in the games against Node 24 in the tests, `window.nodeRequire`, names from the site in paths). Write this from the core contract. Leave its "Verified against" line to integration. In spec 0001, link to spec 0002 at the three statements that it replaces. In the glossary, add the **In code** lines for copy and level screen.
 - **Verify:** every relative link in the changed files resolves, and each acceptance criterion under **Documentation** is met
-- [ ] Done
+- [x] Done
 
 ## Integration
 
